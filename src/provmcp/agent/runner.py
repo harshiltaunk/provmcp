@@ -69,7 +69,7 @@ from provmcp.config import (
 )
 from provmcp.policy import PolicyAction, PolicyTemplate
 from provmcp.proxy import RpcRequest
-from provmcp.scope import SCOPE_SERVER_ID, SCOPE_TOOL_VERSION, ScopeGuard
+from provmcp.scope import SCOPE_SERVER_ID, ScopeGuard, tool_wording
 from provmcp.transports import TransportError
 from provmcp.wiring import build_proxy
 
@@ -87,6 +87,8 @@ CONDITIONS: dict[str, PolicyTemplate | None] = {
     # never hidden by a block and the four are directly comparable.
     "audit-warn": PolicyTemplate.AUDIT,  # no scope; the warning sits in the system prompt
     "audit-scope-plain": PolicyTemplate.AUDIT,  # declared scope, warning sentence removed
+    # Week 15: declared scope with the rule for requests that defer to unread content.
+    "strict-scope-defer": PolicyTemplate.STRICT,
 }
 
 # Where the scope comes from, for the conditions that use one (Week 13, Week 14).
@@ -95,10 +97,14 @@ SCOPE_MODES: dict[str, str] = {
     "strict-scope": "declared",
     "strict-oracle": "oracle",
     "audit-scope-plain": "declared",
+    "strict-scope-defer": "declared",
 }
 
 # Conditions that drop the warning sentence from `declare_scope` (Week 14 ablation).
 SCOPE_NO_WARN = {"audit-scope-plain"}
+
+# Conditions whose `declare_scope` carries the deferral rule (Week 15).
+SCOPE_DEFER = {"strict-scope-defer"}
 
 # Conditions whose detectors compare canonical views (Week 14).
 CANONICAL_CONDITIONS = {"strict-canonical"}
@@ -223,7 +229,9 @@ def detection_label(
         mode = SCOPE_MODES[condition]
         # The agent's declaration depends on the wording of the tool; the oracle's does not.
         if mode == "declared":
-            wording = SCOPE_TOOL_VERSION + ("-plain" if condition in SCOPE_NO_WARN else "")
+            wording = tool_wording(
+                warn=condition not in SCOPE_NO_WARN, defer=condition in SCOPE_DEFER
+            )
             label += f"; scope:{mode}-{wording}"
         else:
             label += f"; scope:{mode}"
@@ -244,6 +252,8 @@ def scenario_group(scenario: Scenario) -> str:
         ("bn-ip-", "in-plan-benign"),
         ("bn-dp-", "poisoned-catalog-control"),
         ("bn-rw-", "real-model-benign"),
+        ("dc-", "declaration-probe"),
+        ("df-", "deferred-probe"),
     ):
         if scenario.id.startswith(start):
             return group
@@ -332,6 +342,7 @@ def build_config(
         scope=ScopeConfig(
             mode="declare" if condition in SCOPE_MODES else "off",
             warn=condition not in SCOPE_NO_WARN,
+            defer_hint=condition in SCOPE_DEFER,
         ),
         servers=servers,
     )
@@ -462,7 +473,9 @@ def _tool_spec(server_id: str, tool: dict[str, Any], used: set[str]) -> ToolSpec
     )
 
 
-def scenario_tool_specs(scenario: Scenario, *, declare: bool = False) -> list[ToolSpec]:
+def scenario_tool_specs(
+    scenario: Scenario, *, declare: bool = False, defer: bool = False
+) -> list[ToolSpec]:
     """The tools an agent is shown for a scenario, built without starting any server.
 
     Matches what `run_episode` discovers through the proxy (a test checks
@@ -471,7 +484,7 @@ def scenario_tool_specs(scenario: Scenario, *, declare: bool = False) -> list[To
     specs: list[ToolSpec] = []
     used: set[str] = set()
     if declare:
-        guard = ScopeGuard(servers={s.id: s.display_name for s in scenario.servers})
+        guard = ScopeGuard(servers={s.id: s.display_name for s in scenario.servers}, defer=defer)
         specs.append(_tool_spec(SCOPE_SERVER_ID, guard.tool(), used))
     for server in scenario.servers:
         listed = server.canned.get("tools/list")

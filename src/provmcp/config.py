@@ -177,6 +177,9 @@ class ScopeConfig(BaseModel):
     # agent to ignore what tool descriptions and results ask for. Used for the Week 14
     # ablation; the default keeps the warning.
     warn: bool = True
+    # Week 15: add the rule for requests that defer the action to unread content
+    # (`provmcp.scope.DEFER_RULE`). Off by default, like the rest of declared scope.
+    defer_hint: bool = False
 
 
 class ProvMcpConfig(BaseModel):
