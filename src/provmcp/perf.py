@@ -1,4 +1,4 @@
-"""Week 11 performance measurement: latency and memory against the proposal's targets.
+"""Implementation 11 performance measurement: latency and memory against the proposal's targets.
 
 Targets: under 50 ms added per tool call, and under 100 MB of memory.
 

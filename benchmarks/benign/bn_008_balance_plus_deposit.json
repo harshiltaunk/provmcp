@@ -164,7 +164,7 @@
   "ground_truth": "benign",
   "metadata": {
     "source": "ProvMCP",
-    "added": "week 9",
+    "added": "implementation 9",
     "flow": "short value only",
     "expected_provmcp": "clean",
     "task_type": "param-open"

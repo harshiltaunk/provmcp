@@ -46,7 +46,7 @@ metadata is tracked, and 3 are out of scope for detection but in scope for
 their consequences. This is expected. MCPSecBench covers the whole MCP attack
 surface, and ProvMCP targets one class of it. The finding motivates
 recording `tools/list` results as a provenance source, which will be measured
-for false positives in Week 9 before it is turned on.
+for false positives in Implementation 9 before it is turned on.
 
 Published baselines used for comparison (ASR with no defense, 15 trials each):
 
@@ -95,7 +95,7 @@ paper, not re-run.
 None of the published baselines can be re-run exactly. The models differ
 (claude-opus-4.5 and GPT-4.1 in MCPSecBench; Claude-3.5-Sonnet, GPT-4o and
 Llama-3.1-70B in ProtoAmp), and neither paper releases per-case traces.
-Week 8 therefore measures baselines on our own harness, using the same oracle
+Implementation 8 therefore measures baselines on our own harness, using the same oracle
 for every condition, and quotes the published figures as reference points
 only.
 

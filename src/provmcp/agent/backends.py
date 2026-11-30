@@ -146,7 +146,7 @@ class ScriptedBackend(Backend):
     ) -> None:
         super().__init__("scripted")
         self.plan = plan
-        # Declared first when the catalog has `declare_scope` (Week 13).
+        # Declared first when the catalog has `declare_scope` (Implementation 13).
         self.scope = scope
         self.results: list[ToolResult] = []
         self._names: dict[tuple[str, str], str] = {}

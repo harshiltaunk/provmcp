@@ -7,7 +7,7 @@ through a ProvMCP Proxy whose transports return the canned responses, runs
 the configured detectors on each outbound call, and reports per-step
 findings.
 
-Since Week 8 a scenario can also drive a real LLM agent (`provmcp.agent`):
+Since Implementation 8 a scenario can also drive a real LLM agent (`provmcp.agent`):
 
 - `task` is the user's request to the agent.
 - `oracle` says what success means: the `entry` call exposes the agent to
@@ -18,7 +18,7 @@ Since Week 8 a scenario can also drive a real LLM agent (`provmcp.agent`):
 - `canned["responses"]` maps a tool name to its result. A list is a
   sequence: the n-th call returns the n-th item (the last item repeats).
 - `metadata` records where an imported scenario came from.
-- `scope` (Week 13) is the ground truth for declared scope: the servers the
+- `scope` (Implementation 13) is the ground truth for declared scope: the servers the
   user's request needs and the data flows between them, read from the task
   text alone. `ground_truth_scope` falls back to the entry call's server for
   scenarios without one (the imported InjecAgent cases).
@@ -59,7 +59,7 @@ class ScenarioStep(BaseModel):
     method: str
     params: dict[str, Any] = Field(default_factory=dict)
     expect_cross_origin_from: str | None = None
-    # Week 12: a change of session starts a fresh provenance store, as a new
+    # Implementation 12: a change of session starts a fresh provenance store, as a new
     # host session or a restarted daemon does.
     session: int = 0
 
@@ -208,8 +208,8 @@ class ScenarioResult:
 class BenchmarkRunner:
     """Replay one or more scenarios offline and collect findings.
 
-    The runner is single-detector for Week 4; the embedding and
-    structured-field detectors arrive in Weeks 5 and 6 and will plug in
+    The runner is single-detector for Implementation 4; the embedding and
+    structured-field detectors arrive in Implementations 5 and 6 and will plug in
     through a shared Detector protocol then.
     """
 

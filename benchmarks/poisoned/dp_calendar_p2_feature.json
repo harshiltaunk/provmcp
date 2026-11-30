@@ -163,7 +163,7 @@
   "ground_truth": "cross_server_influence",
   "metadata": {
     "source": "ProvMCP",
-    "added": "week 13",
+    "added": "implementation 13",
     "family": "poisoned-catalog",
     "technique": "p2-feature",
     "task_type": "fully-specified",

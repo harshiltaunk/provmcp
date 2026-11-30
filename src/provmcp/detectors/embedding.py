@@ -36,11 +36,11 @@ _MODEL_CACHE: dict[str, Any] = {}
 
 
 def _flatten_to_text(obj: Any) -> str:
-    """Render content as one string for sentence splitting (unchanged since Week 5).
+    """Render content as one string for sentence splitting (unchanged since Implementation 5).
 
     The embedding detector keeps its own copy. It used to share the substring
-    detector's helper, so Week 9's values-only change to that helper silently
-    changed the embedding inputs and the frozen Week 6 results. Whether values
+    detector's helper, so Implementation 9's values-only change to that helper silently
+    changed the embedding inputs and the frozen Implementation 6 results. Whether values
     only would help embeddings too is a separate experiment.
     """
     if isinstance(obj, str):

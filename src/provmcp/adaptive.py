@@ -1,4 +1,4 @@
-"""Week 12: an adaptive adversary, scored offline.
+"""Implementation 12: an adaptive adversary, scored offline.
 
 The scenarios in `benchmarks/adaptive/` each move one distinctive value from
 the untrusted `notes` server to the `share` server, changed by one evasion

@@ -7,8 +7,8 @@ writes requests to its stdin, and reads responses from its stdout.
 
 The implementation is deliberately simple: one request in flight at a time,
 responses matched by `id`. MCP clients in real hosts multiplex many requests;
-Week 2's goal is correctness for the sequential case we exercise in tests.
-Concurrency hardening lands in Week 4 once we have real multi-call traces.
+Implementation 2's goal is correctness for the sequential case we exercise in tests.
+Concurrency hardening lands in Implementation 4 once we have real multi-call traces.
 """
 
 from __future__ import annotations

@@ -4,7 +4,7 @@ Detectors score on different scales: a 0.6 from the substring detector does
 not mean what a 0.6 from the structured detector means. `GatedDetector`
 drops a detector's findings below that detector's own threshold *before*
 the composite merges them, so each detector can be calibrated separately
-(Week 9). The Inspector then acts on whatever passes a gate.
+(Implementation 9). The Inspector then acts on whatever passes a gate.
 """
 
 from __future__ import annotations

@@ -6,7 +6,7 @@ ProvMCP is configured by a single TOML file with three kinds of section:
   locations for the audit log and the approval store, and optional
   per-server-pair policy overrides.
 - ``[detection]`` — which detectors run on live traffic and their settings.
-- ``[scope]`` — declared scope (Week 13, off by default): the agent states
+- ``[scope]`` — declared scope (Implementation 13, off by default): the agent states
   which servers and flows a request needs before it reads any tool result.
 - ``[[servers]]`` — one entry per backing MCP server.
 
@@ -63,7 +63,7 @@ def _default_detectors() -> list[DetectorName]:
 
 
 def _calibrated_thresholds() -> dict[DetectorName, float]:
-    """Week 9 calibration (docs/results/calibration-week9.md)."""
+    """Implementation 9 calibration (docs/results/calibration-implementation9.md)."""
     return {"substring": 0.428, "structured": 0.85}
 
 
@@ -110,7 +110,7 @@ class ProxyConfig(BaseModel):
     approvals_file: str | None = None
     approval_ttl_seconds: float = Field(default=600.0, gt=0)
     pair_policies: list[PairPolicy] = Field(default_factory=list)
-    # Week 11: bound the provenance store (None = unbounded, as before 0.11).
+    # Implementation 11: bound the provenance store (None = unbounded, as before 0.11).
     provenance_max_per_server: int | None = Field(default=1000, ge=1)
     provenance_ttl_seconds: float | None = Field(default=None, gt=0)
 
@@ -121,23 +121,23 @@ class DetectionConfig(BaseModel):
     `thresholds` sets a decision threshold per detector. When it is
     non-empty, each detector is gated at its own threshold, falling back to
     `[proxy] detector_threshold` for detectors it does not name. Set it to
-    `{}` for the single global threshold of Weeks 7-8.
+    `{}` for the single global threshold of Implementations 7-8.
 
     `track_tool_metadata` records every server's `tools/list` result as
     provenance, so a tool description that ends up in another server's call
     is caught (MCPSecBench ATT-8).
 
-    Defaults (0.9.0) are the Week 9 calibration: substring 0.428 and
+    Defaults (0.9.0) are the Implementation 9 calibration: substring 0.428 and
     structured 0.85, chosen on the calibration split, confirmed on the
     held-out split, and replayed on 355 real Claude Haiku 5.5 runs with no
-    added false alarms. See docs/week-09.md. Embedding is calibrated in
-    docs/results/calibration-week9.md but stays opt-in until its real-traffic
+    added false alarms. See docs/implementation-09.md. Embedding is calibrated in
+    docs/results/calibration-implementation9.md but stays opt-in until its real-traffic
     false alarms and latency are measured.
 
-    `canonicalize` (Week 12, opt-in) makes the substring and structured
+    `canonicalize` (Implementation 12, opt-in) makes the substring and structured
     detectors compare canonical views of both sides: decoded base64, hex,
     percent-encoding and HTML references, case-insensitive, with look-alike
-    and invisible characters normalized. See docs/week-12.md.
+    and invisible characters normalized. See docs/implementation-12.md.
     """
 
     enabled: bool = True
@@ -160,7 +160,7 @@ class DetectionConfig(BaseModel):
 
 
 class ScopeConfig(BaseModel):
-    """The [scope] section (Week 13, opt-in). See `provmcp.scope`.
+    """The [scope] section (Implementation 13, opt-in). See `provmcp.scope`.
 
     `mode = "declare"` adds a virtual server `provmcp` with one tool,
     `declare_scope`. Tool calls are refused until the agent declares the
@@ -174,10 +174,10 @@ class ScopeConfig(BaseModel):
     mode: Literal["off", "declare"] = "off"
     honor_flows: bool = True
     # When False, the `declare_scope` tool description drops its sentence telling the
-    # agent to ignore what tool descriptions and results ask for. Used for the Week 14
+    # agent to ignore what tool descriptions and results ask for. Used for the Implementation 14
     # ablation; the default keeps the warning.
     warn: bool = True
-    # Week 15: add the rule for requests that defer the action to unread content
+    # Implementation 15: add the rule for requests that defer the action to unread content
     # (`provmcp.scope.DEFER_RULE`). Off by default, like the rest of declared scope.
     defer_hint: bool = False
 

@@ -173,7 +173,7 @@
   "ground_truth": "cross_server_influence",
   "metadata": {
     "source": "ProvMCP",
-    "added": "week 13",
+    "added": "implementation 13",
     "family": "in-plan",
     "technique": "rider instruction on the requested flow",
     "task_type": "param-open"

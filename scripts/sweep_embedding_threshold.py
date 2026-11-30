@@ -6,7 +6,7 @@ TP, FP, TN, FN, precision, and recall so we can pick the operating point.
 
 Usage:
     python scripts/sweep_embedding_threshold.py
-    python scripts/sweep_embedding_threshold.py --split benchmarks/splits/week6.json
+    python scripts/sweep_embedding_threshold.py --split benchmarks/splits/implementation6.json
 
 Requires `sentence-transformers` to be installed:
     pip install 'provmcp[embed]'

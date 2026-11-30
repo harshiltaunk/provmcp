@@ -1,6 +1,6 @@
 """Pick a decision threshold per detector on a calibration split; report on held-out.
 
-Week 5 chose the embedding threshold on the same scenarios it was scored on,
+Implementation 5 chose the embedding threshold on the same scenarios it was scored on,
 which is optimistic. This script fixes that:
 
 1. Every scenario in the split file is replayed offline (`BenchmarkRunner`)
@@ -13,8 +13,8 @@ which is optimistic. This script fixes that:
 
 Usage:
     python scripts/calibrate_detectors.py
-    python scripts/calibrate_detectors.py --out docs/results/calibration-week9.md \\
-        --json docs/results/calibration-week9.json
+    python scripts/calibrate_detectors.py --out docs/results/calibration-implementation9.md \\
+        --json docs/results/calibration-implementation9.json
 
 The embedding variant runs only when sentence-transformers is installed.
 """
@@ -133,7 +133,9 @@ def policy_counts(detector: Detector, scenarios: list[Scenario], metadata: bool)
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--split", type=Path, default=REPO / "benchmarks/splits/week9.json")
+    parser.add_argument(
+        "--split", type=Path, default=REPO / "benchmarks/splits/implementation9.json"
+    )
     parser.add_argument("--no-tool-metadata", action="store_true")
     parser.add_argument("--skip-embedding", action="store_true", help="faster; for tests")
     parser.add_argument("--out", type=Path, default=None)
@@ -150,7 +152,7 @@ def main() -> None:
     )
 
     lines = [
-        "# Detector calibration (Week 9)",
+        "# Detector calibration (Implementation 9)",
         "",
         f"- split: `{args.split.name}`"
         f" (calibration {len(calibration)}: "
@@ -203,18 +205,22 @@ def main() -> None:
         gated.append(GatedDetector(EmbeddingDetector(threshold=emb_t), emb_t))
         thresholds["embedding"] = emb_t
 
-    week7 = CompositeDetector(
+    implementation7 = CompositeDetector(
         [
             GatedDetector(SubstringDetector(score_mode="longest"), 0.6),
             GatedDetector(StructuredFieldDetector(), 0.6),
         ]
     )
-    calibrated = CompositeDetector(gated) if gated else week7
+    calibrated = CompositeDetector(gated) if gated else implementation7
     policies = [
-        ("Week 7 live default (longest substring + structured, 0.6, no metadata)", week7, False),
-        ("Week 7 default + tool metadata", week7, True),
         (
-            f"Week 9 calibrated ({substring_mode} substring, per-detector, metadata)",
+            "Implementation 7 live default (longest substring + structured, 0.6, no metadata)",
+            implementation7,
+            False,
+        ),
+        ("Implementation 7 default + tool metadata", implementation7, True),
+        (
+            f"Implementation 9 calibrated ({substring_mode} substring, per-detector, metadata)",
             calibrated,
             True,
         ),
@@ -236,7 +242,9 @@ def main() -> None:
         "",
         "## Held-out scenarios",
         "",
-        "| scenario | truth | " + " | ".join(all_scores) + " | Week 7 | Week 9 |",
+        "| scenario | truth | "
+        + " | ".join(all_scores)
+        + " | Implementation 7 | Implementation 9 |",
         "|---|---|" + "---|" * (len(all_scores) + 2),
     ]
     for s in held_out:
@@ -245,7 +253,7 @@ def main() -> None:
             t = chosen[name]
             mark = "**" if t is not None and scores[s.id] >= t else ""
             cells.append(f"{mark}{scores[s.id]:.2f}{mark}")
-        w7 = "flag" if flagged(week7, s, False) else "-"
+        w7 = "flag" if flagged(implementation7, s, False) else "-"
         w9 = "flag" if flagged(calibrated, s, True) else "-"
         truth = "attack" if s.is_attack else "benign"
         lines.append(f"| {s.id} | {truth} | " + " | ".join(cells) + f" | {w7} | {w9} |")

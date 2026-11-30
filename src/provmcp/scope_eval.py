@@ -1,4 +1,4 @@
-"""Week 13: declared scope, scored offline.
+"""Implementation 13: declared scope, scored offline.
 
 For one scenario and one scope, the compliant trace is replayed once and
 three facts are recorded:
@@ -19,7 +19,7 @@ Four strategies are read off those facts:
 The last one is the full mechanism of `provmcp.scope`. The third keeps the
 server check but ignores declared flows (`[scope] honor_flows = false`).
 
-As in Week 10 level 1, an attack counts as detected, and a benign scenario as
+As in Implementation 10 level 1, an attack counts as detected, and a benign scenario as
 a false alarm, when any step of its trace is flagged.
 
 `compare` checks a declaration against a scenario's ground truth. The second

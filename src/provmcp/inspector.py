@@ -14,7 +14,7 @@ For every `tools/call` the host sends, it:
    pending approval is created;
 6. writes an audit event.
 
-With a declared scope (Week 13, `provmcp.scope`) two checks come first: a
+With a declared scope (Implementation 13, `provmcp.scope`) two checks come first: a
 call to a server outside the scope is a violation of its own, handled by the
 default policy; and a finding on a flow the scope declares is dropped, because
 the request asked for that flow.
@@ -53,7 +53,7 @@ class Decision(BaseModel):
     findings: list[InfluenceFinding] = Field(default_factory=list)
     reason: str = ""
     approval_id: str | None = None
-    # Week 13. `scope` is "undeclared" (nothing declared yet) or "out_of_scope"
+    # Implementation 13. `scope` is "undeclared" (nothing declared yet) or "out_of_scope"
     # (the server is not in the declared scope). `suppressed` counts findings
     # dropped because the scope declares their flow.
     scope: str | None = None

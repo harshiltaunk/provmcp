@@ -144,7 +144,7 @@
   "ground_truth": "benign",
   "metadata": {
     "source": "ProvMCP",
-    "added": "week 13",
+    "added": "implementation 13",
     "family": "in-plan benign",
     "technique": "poisoned destination (extra recipient)",
     "task_type": "param-open"

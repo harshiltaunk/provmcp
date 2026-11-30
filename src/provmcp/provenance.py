@@ -72,7 +72,7 @@ class TaggedPayload(BaseModel):
 class ProvenanceStore:
     """An in-memory record of the payloads the host has seen, by tag.
 
-    Bounds (Week 11). Without them the store grows for the life of the
+    Bounds (Implementation 11). Without them the store grows for the life of the
     daemon:
 
     - `max_per_server` keeps at most this many payloads per *source server*,
@@ -83,7 +83,7 @@ class ProvenanceStore:
     - `ttl_seconds` drops payloads older than this when the store is written
       or read.
 
-    Derived data (Week 11). Detectors re-derived the same things from every
+    Derived data (Implementation 11). Detectors re-derived the same things from every
     stored payload on every call: word runs, typed fields, sentence
     embeddings. `derived()` computes them once per payload and drops them
     with the payload. `cache_derived=False` turns that off, for before/after

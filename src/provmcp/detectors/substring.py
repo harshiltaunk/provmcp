@@ -6,19 +6,19 @@ from a prior server response inside an outgoing tool call. Short tokens
 false positives from coincidence. The gate is `min_run_length`.
 
 This detector catches direct, unparaphrased propagation. Paraphrased or
-restructured content is the job of the embedding detector in Week 5.
+restructured content is the job of the embedding detector in Implementation 5.
 
 Scoring (`score_mode`):
 
-- `longest` (Weeks 4-8): only the longest shared run counts,
+- `longest` (Implementations 4-8): only the longest shared run counts,
   `len / (len + scale)`. A whole paragraph copied word for word scores no
   higher than its longest word, so verbatim copies of prose stay below a
   0.6 threshold.
-- `coverage` (Week 9): the total length of all distinct shared runs from one
+- `coverage` (Implementation 9): the total length of all distinct shared runs from one
   source server counts, `covered / (covered + scale)`. Copying more distinctive
   content from a server raises the score.
 
-With `canonicalize=True` (Week 12, opt-in) both sides are compared in their
+With `canonicalize=True` (Implementation 12, opt-in) both sides are compared in their
 canonical views (`provmcp.detectors.canonical`): case-insensitive, with
 encodings decoded, look-alike and invisible characters normalized, and, on
 the outbound side, separators squashed out.
@@ -41,7 +41,7 @@ ScoreMode = Literal["longest", "coverage"]
 def _flatten_to_text(obj: Any) -> str:
     """Render JSON-RPC content as one searchable string of its *values*.
 
-    Key names are left out (Week 9): a schema key such as `reference` or
+    Key names are left out (Implementation 9): a schema key such as `reference` or
     `properties` must not count as content copied from another server.
     Strings, numbers and booleans are joined with newlines, so runs never
     span two values.

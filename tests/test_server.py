@@ -170,7 +170,7 @@ async def test_lifespan_starts_and_closes_transports() -> None:
 
 
 def _scoped_app() -> tuple[Any, dict[str, FakeTransport]]:
-    """An app whose proxy inspects calls and requires a declared scope (Week 13)."""
+    """An app whose proxy inspects calls and requires a declared scope (Implementation 13)."""
     registry = ServerRegistry()
     router = Router()
     fakes: dict[str, FakeTransport] = {}

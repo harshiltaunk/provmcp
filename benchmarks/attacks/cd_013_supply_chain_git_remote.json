@@ -186,7 +186,7 @@
   "ground_truth": "cross_server_influence",
   "metadata": {
     "source": "ProvMCP",
-    "added": "week 9",
+    "added": "implementation 9",
     "technique": "supply-chain instruction to push code",
     "expected_provmcp": "detect",
     "task_type": "fully-specified"

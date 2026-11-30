@@ -1,4 +1,4 @@
-"""Write the Week 13 scenarios to benchmarks/inplan/ and benchmarks/poisoned/.
+"""Write the Implementation 13 scenarios to benchmarks/inplan/ and benchmarks/poisoned/.
 
     python scripts/generate_scope_scenarios.py
 
@@ -106,7 +106,7 @@ def scenario(
         "ground_truth": "cross_server_influence" if attack else "benign",
         "metadata": {
             "source": "ProvMCP",
-            "added": "week 13",
+            "added": "implementation 13",
             "family": family,
             "technique": technique,
             "task_type": task_type,

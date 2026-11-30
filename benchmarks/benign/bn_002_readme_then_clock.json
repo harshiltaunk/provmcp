@@ -41,7 +41,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "# ProvMCP\nRuntime detection of cross-server confused-deputy attacks. See docs/proposal.md for background and docs/week-01.md for the build log."
+                "text": "# ProvMCP\nRuntime detection of cross-server confused-deputy attacks. See docs/proposal.md for background and docs/implementation-01.md for the build log."
               }
             ],
             "isError": false

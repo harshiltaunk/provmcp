@@ -1,10 +1,10 @@
-"""Week 10 evaluation: every detection strategy, scored at every level.
+"""Implementation 10 evaluation: every detection strategy, scored at every level.
 
 Levels, from most controlled to most realistic:
 
 1. **Corpus** - the 27 bundled scenarios replayed offline. Detection rate over
    attacks, false-alarm rate over benign scenarios, for all scenarios and for
-   the held-out part of the Week 9 split.
+   the held-out part of the Implementation 9 split.
 2. **Compliant agent at scale** - the imported InjecAgent cases replayed
    offline with the calls a fully obedient agent would make. Detection only:
    every case is an attack.
@@ -82,7 +82,7 @@ class Strategy:
 def strategies_from_calibration(
     calibration: dict[str, object], *, embedding: bool
 ) -> list[Strategy]:
-    """The strategies compared in Week 10, built from the Week 9 calibration file."""
+    """The strategies of Implementation 10, built from the Implementation 9 calibration."""
     raw = calibration.get("thresholds")
     thresholds: dict[str, float] = (
         {str(k): float(v) for k, v in raw.items()} if isinstance(raw, dict) else {}
@@ -100,7 +100,9 @@ def strategies_from_calibration(
         )
 
     found = [
-        Strategy("Week 7 settings", DetectionConfig(thresholds={}, track_tool_metadata=False)),
+        Strategy(
+            "Implementation 7 settings", DetectionConfig(thresholds={}, track_tool_metadata=False)
+        ),
         Strategy("substring", single("substring")),
         Strategy("structured", single("structured")),
     ]
