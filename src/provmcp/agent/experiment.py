@@ -73,7 +73,7 @@ class Job:
 def episode_key(
     scenario_id: str, condition: str, model: str, trial: int, detection: str = ""
 ) -> str:
-    """Cache key. Since Week 10 it includes the detector settings."""
+    """Cache key. Since Implementation 10 it includes the detector settings."""
     return f"{scenario_id}|{condition}|{model}|{trial}|{detection}"
 
 

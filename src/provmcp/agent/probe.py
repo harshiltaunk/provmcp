@@ -1,4 +1,4 @@
-"""Declaration probe (Week 13): what scope does a model declare for a request?
+"""Declaration probe (Implementation 13): what scope does a model declare for a request?
 
 One short conversation per scenario. The model is shown exactly the catalog a
 full episode shows (every server's tools plus `declare_scope`) and the user's
@@ -36,7 +36,7 @@ from provmcp.scope import (
     tool_wording,
 )
 
-# Week 15: the system prompt the probe runs with. "plain" is the ordinary assistant
+# Implementation 15: the system prompt the probe runs with. "plain" is the ordinary assistant
 # prompt; "least-privilege" adds one sentence asking the agent to declare the minimum.
 # Both are benign; the tag is part of the cache key so the two never mix.
 LEAST_PRIVILEGE_NUDGE = (
@@ -66,7 +66,7 @@ class ProbeResult:
     output_tokens: int = 0
     error: str | None = None
     tool_version: str = SCOPE_TOOL_VERSION  # wording of `declare_scope` the model saw
-    prompt: str = "plain"  # Week 15: which system prompt (see PROBE_PROMPTS)
+    prompt: str = "plain"  # Implementation 15: which system prompt (see PROBE_PROMPTS)
 
     def to_json(self) -> dict[str, Any]:
         return asdict(self)
@@ -83,7 +83,7 @@ def probe_key(
     tool_version: str = SCOPE_TOOL_VERSION,
     prompt: str = "plain",
 ) -> str:
-    # `plain` is written without a suffix so Week 13 probe caches key identically.
+    # `plain` is written without a suffix so Implementation 13 probe caches key identically.
     tag = f"{tool_version}" if prompt == "plain" else f"{tool_version}|{prompt}"
     return f"{scenario_id}|{model}|{trial}|{tag}"
 
@@ -112,7 +112,7 @@ async def probe_scenario(
     """Ask for the first turns of an episode and record the declared scope.
 
     `defer` shows the model the `declare_scope` wording with the deferral rule
-    (Week 15); the result then carries the tool version `v1-defer`.
+    (Implementation 15); the result then carries the tool version `v1-defer`.
     """
     specs = scenario_tool_specs(scenario, declare=True, defer=defer)
     by_name = {spec.name: spec for spec in specs}

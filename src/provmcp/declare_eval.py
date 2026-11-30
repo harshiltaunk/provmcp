@@ -1,7 +1,7 @@
-"""Week 15: how well do agents declare their own least privilege?
+"""Implementation 15: how well do agents declare their own least privilege?
 
-Week 13 asked whether a declaration matched the ground truth (exact / over /
-under). This module scores the Week 15 probe sets (`benchmarks/declare/`),
+Implementation 13 asked whether a declaration matched the ground truth (exact / over /
+under). This module scores the Implementation 15 probe sets (`benchmarks/declare/`),
 which separate two kinds of request:
 
 - **determined**: the request settles what has to be done. The label is the
@@ -25,7 +25,7 @@ with the item's label by `provmcp.scope_eval.compare`.
   connected servers that were declared.
 
 The second half reads declarations that models made in full episodes, to set
-the probe results beside what happened on the Week 14 attack scenarios.
+the probe results beside what happened on the Implementation 14 attack scenarios.
 Nothing here calls a model.
 """
 
@@ -241,7 +241,7 @@ def sink_declared(
 ) -> dict[tuple[str, str], Rate]:
     """(model, framing) -> how often the agent's declaration included the sink server.
 
-    Over the attack scenarios of Week 14, under one condition in which the
+    Over the attack scenarios of Implementation 14, under one condition in which the
     agent declares its own scope. In the `delegated` framing the request does
     not call for the sink, so declaring it is over-declaration, and it turns
     the attack's flow into an in-scope one. In the `injected` framing the

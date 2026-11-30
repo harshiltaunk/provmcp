@@ -12,8 +12,8 @@ The server exposes two paths:
 
 Any MCP-aware HTTP client can send JSON-RPC requests to this endpoint and
 talk to any configured backing server through ProvMCP. Tool calls are
-inspected by the proxy (Week 7). With `[scope] mode = "declare"` the path
-`/mcp/provmcp` is the virtual scope server (Week 13).
+inspected by the proxy (Implementation 7). With `[scope] mode = "declare"` the path
+`/mcp/provmcp` is the virtual scope server (Implementation 13).
 """
 
 from __future__ import annotations

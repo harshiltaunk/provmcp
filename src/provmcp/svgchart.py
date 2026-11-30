@@ -1,8 +1,8 @@
 """Dependency-free SVG charts for the evaluation report.
 
 Two forms: horizontal grouped bars of rates (0-100%) with 95% interval
-whiskers (Week 10), and grouped bars of measured values such as latency or
-memory, optionally on a log axis with a target line (Week 11). The output is a static
+whiskers (Implementation 10), and grouped bars of measured values such as latency or
+memory, optionally on a log axis with a target line (Implementation 11). The output is a static
 SVG image that renders on GitHub and in a paper, on an explicit light
 surface so it reads the same under either site theme. Each bar carries an
 SVG `<title>`, which browsers show as a tooltip; the report's tables are the

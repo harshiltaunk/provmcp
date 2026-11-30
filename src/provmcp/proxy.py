@@ -13,9 +13,9 @@ Request flow for one host message:
    store, which later inspections compare against. With
    `track_tool_metadata`, `tools/list` results (tool names, descriptions and
    schemas) are recorded too, because a server can plant instructions in its
-   tool descriptions, and another server can try to collect them (Week 9).
+   tool descriptions, and another server can try to collect them (Implementation 9).
 
-With a `ScopeGuard` (Week 13) the proxy also answers for one virtual server,
+With a `ScopeGuard` (Implementation 13) the proxy also answers for one virtual server,
 `provmcp`, whose only tool is `declare_scope`. Tool calls to real servers are
 refused until a scope is declared, the declared scope is passed to the
 Inspector, and the scope locks when the first result is delivered.

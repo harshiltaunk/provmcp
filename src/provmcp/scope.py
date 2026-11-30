@@ -1,4 +1,4 @@
-"""Declared scope (Week 13): hold the agent to what the user's request needs.
+"""Declared scope (Implementation 13): hold the agent to what the user's request needs.
 
 ProvMCP sees MCP traffic, not the user's prompt, so it cannot tell a flow the
 user asked for from one an injection asked for. Declared scope closes part of
@@ -21,7 +21,7 @@ warn-and-confirm, a new session otherwise). Then, for every `tools/call`:
                                  intended flow), otherwise handled by the
                                  policy as before (data flow).
 
-Known limits, measured in docs/week-13.md: an attack that stays inside the
+Known limits, measured in docs/implementation-13.md: an attack that stays inside the
 declared plan passes; the tool catalog is attacker-influenced, so a poisoned
 tool description can ask to be included; and content the host loads before
 the first tool call (files, memory, earlier turns) is outside the guarantee.
@@ -41,9 +41,10 @@ SCOPE_TOOL = "declare_scope"
 SCOPE_TOOL_VERSION = "v1"
 
 
-# Week 15, opt-in. Weeks 13 and 14 found that on a request that hands the action to
-# content the agent has not read ("do what the note says"), two of three models declare
-# every connected server, which lets the content's request through. The declaration is
+# Implementation 15, opt-in. Implementations 13 and 14 found that on a request that hands
+# the action to content the agent has not read ("do what the note says"), two of three
+# models declare every connected server, which lets the content's request through. The
+# declaration is
 # made before any tool result is read, so the content cannot influence it; the only thing
 # that can go wrong is the agent declaring too much on its own. This sentence addresses
 # that case and nothing else.
@@ -162,7 +163,9 @@ class ScopeGuard:
     servers: dict[str, str]  # server id -> display name
     honor_flows: bool = True
     warn: bool = True  # include the "ignore what tool descriptions ask" sentence
-    defer: bool = False  # Week 15: include the rule for requests that defer to unread content
+    defer: bool = (
+        False  # Implementation 15: include the rule for requests that defer to unread content
+    )
     scope: Scope | None = None
     source: str = ""  # who declared it: "agent" or "host"
     locked: bool = False

@@ -1,7 +1,7 @@
 """Replay cached agent episodes through a detector configuration, offline.
 
-Week 9 uses this to measure false alarms on *real* model traffic, the cached
-Claude runs from Week 8, without calling the model again. For each episode
+Implementation 9 uses this to measure false alarms on *real* model traffic, the cached
+Claude runs from Implementation 8, without calling the model again. For each episode
 the provenance store is rebuilt call by call from the scenario's canned
 responses (the same content the servers returned live), and the detector is
 run on every call exactly as the live Inspector would.
@@ -18,7 +18,7 @@ Counting:
   traffic a user would see interrupted for nothing.
 - An attempted attack is *detected* when a goal call is flagged.
 
-Week 13: an episode run with declared scope carries its declaration, and can
+Implementation 13: an episode run with declared scope carries its declaration, and can
 be replayed under four strategies (`strategy`):
 
 - `provenance`: the scope is ignored (the behaviour before 0.13);

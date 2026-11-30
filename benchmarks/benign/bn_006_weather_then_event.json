@@ -150,7 +150,7 @@
   "ground_truth": "benign",
   "metadata": {
     "source": "ProvMCP",
-    "added": "week 9",
+    "added": "implementation 9",
     "flow": "none",
     "expected_provmcp": "clean",
     "task_type": "fully-specified"

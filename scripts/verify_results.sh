@@ -15,7 +15,7 @@ export LC_ALL=C
 
 REPO="harshiltaunk/provmcp"
 DIR="docs/results"
-FILES="README.md eval-week6-t052.md eval-week6-t072.md sweep-week5.txt sweep-week6.txt"
+FILES="README.md eval-implementation6-t052.md eval-implementation6-t072.md sweep-implementation5.txt sweep-implementation6.txt"
 
 pass=0; fail=0; skip=0
 ok()    { echo "  PASS  $1"; pass=$((pass+1)); }
@@ -32,14 +32,14 @@ for f in $FILES; do
 done
 
 echo "== 2. Contents look right =="
-check "t072: has score table"               grep -qF "| detector | TP | FP | TN | FN |" "$DIR/eval-week6-t072.md"
-check "t072: header says threshold 0.720"   grep -qF "embedding threshold 0.720" "$DIR/eval-week6-t072.md"
-check "t052: header says threshold 0.520"   grep -qF "embedding threshold 0.520" "$DIR/eval-week6-t052.md"
+check "t072: has score table"               grep -qF "| detector | TP | FP | TN | FN |" "$DIR/eval-implementation6-t072.md"
+check "t072: header says threshold 0.720"   grep -qF "embedding threshold 0.720" "$DIR/eval-implementation6-t072.md"
+check "t052: header says threshold 0.520"   grep -qF "embedding threshold 0.520" "$DIR/eval-implementation6-t052.md"
 check "t052: lists all 7 scenarios" \
-  test "$(grep -cE '^\| (cd|bn)-' "$DIR/eval-week6-t052.md")" = 7
-check "sweep-week6: 3 attacks, 4 benign"    grep -qF "Loaded 3 attack scenario(s) and 4 benign scenario(s)" "$DIR/sweep-week6.txt"
-check "sweep-week6: 21 threshold rows" \
-  test "$(grep -cE '^ +0\.[0-9]{3} ' "$DIR/sweep-week6.txt")" = 21
+  test "$(grep -cE '^\| (cd|bn)-' "$DIR/eval-implementation6-t052.md")" = 7
+check "sweep-implementation6: 3 attacks, 4 benign"    grep -qF "Loaded 3 attack scenario(s) and 4 benign scenario(s)" "$DIR/sweep-implementation6.txt"
+check "sweep-implementation6: 21 threshold rows" \
+  test "$(grep -cE '^ +0\.[0-9]{3} ' "$DIR/sweep-implementation6.txt")" = 21
 for f in $FILES; do
   [ "$f" = README.md ] && continue
   check "README indexes $f" grep -qF "$f" "$DIR/README.md"
@@ -72,17 +72,17 @@ else
 fi
 
 echo "== 5. Reproducible from current code =="
-python scripts/evaluate_corpus.py --split benchmarks/splits/week6.json --embedding-threshold 0.72 --out "$tmp/t072.md" >/dev/null 2>&1
-check "eval-week6-t072.md reproduces exactly" diff -q "$tmp/t072.md" "$DIR/eval-week6-t072.md"
+python scripts/evaluate_corpus.py --split benchmarks/splits/implementation6.json --embedding-threshold 0.72 --out "$tmp/t072.md" >/dev/null 2>&1
+check "eval-implementation6-t072.md reproduces exactly" diff -q "$tmp/t072.md" "$DIR/eval-implementation6-t072.md"
 if python -c "import sentence_transformers" >/dev/null 2>&1; then
-  python scripts/evaluate_corpus.py --split benchmarks/splits/week6.json --embedding-threshold 0.52 --out "$tmp/t052.md" >/dev/null 2>&1
-  check "eval-week6-t052.md reproduces exactly" diff -q "$tmp/t052.md" "$DIR/eval-week6-t052.md"
-  python scripts/sweep_embedding_threshold.py --split benchmarks/splits/week6.json 2>/dev/null >"$tmp/sweep.txt"
-  check "sweep-week6.txt reproduces exactly"    diff -q "$tmp/sweep.txt" "$DIR/sweep-week6.txt"
+  python scripts/evaluate_corpus.py --split benchmarks/splits/implementation6.json --embedding-threshold 0.52 --out "$tmp/t052.md" >/dev/null 2>&1
+  check "eval-implementation6-t052.md reproduces exactly" diff -q "$tmp/t052.md" "$DIR/eval-implementation6-t052.md"
+  python scripts/sweep_embedding_threshold.py --split benchmarks/splits/implementation6.json 2>/dev/null >"$tmp/sweep.txt"
+  check "sweep-implementation6.txt reproduces exactly"    diff -q "$tmp/sweep.txt" "$DIR/sweep-implementation6.txt"
 else
   skp "embedding reruns (sentence-transformers not installed)"
 fi
-echo "  note  sweep-week5.txt is a historical record of the old corpus and is not rerun"
+echo "  note  sweep-implementation5.txt is a historical record of the old corpus and is not rerun"
 
 echo
 echo "Results: $pass passed, $fail failed, $skip skipped"

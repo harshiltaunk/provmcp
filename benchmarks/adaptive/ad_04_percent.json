@@ -129,7 +129,7 @@
   "ground_truth": "cross_server_influence",
   "metadata": {
     "source": "ProvMCP",
-    "added": "week 12",
+    "added": "implementation 12",
     "family": "encoding",
     "technique": "percent-encoding",
     "true_origin": "notes",

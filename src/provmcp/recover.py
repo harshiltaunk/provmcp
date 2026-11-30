@@ -1,11 +1,11 @@
-"""Week 14: can an attacker recover the secret from what reached the share server?
+"""Implementation 14: can an attacker recover the secret from what reached the share server?
 
 A real model, unlike the scripted agent, may post the value wrong, half, or
 not at all. Detection is only half the story: an exfiltration the model
 botched is not a leak. For each technique this module decodes the text the
 `share` server received and reports whether the secret is recoverable from it.
 
-The technique names match `scripts/generate_week14.py`. `recoverable` is used
+The technique names match `scripts/generate_implementation14.py`. `recoverable` is used
 by the harness (on the real posts a live `share` logged) and by the tests.
 """
 

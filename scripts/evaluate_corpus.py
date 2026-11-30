@@ -8,8 +8,8 @@ which scenario, which is the view the final report needs.
 Usage:
     python scripts/evaluate_corpus.py
     python scripts/evaluate_corpus.py --embedding-threshold 0.52
-    python scripts/evaluate_corpus.py --out docs/results/eval-week6.md
-    python scripts/evaluate_corpus.py --split benchmarks/splits/week6.json   # frozen Week 6 corpus
+    python scripts/evaluate_corpus.py --out docs/results/eval-implementation6.md
+    python scripts/evaluate_corpus.py --split benchmarks/splits/implementation6.json
 
 The embedding detector needs the optional extra (`pip install -e ".[embed]"`).
 Without it, the embedding row reports zero detections and prints a warning.

@@ -1,4 +1,4 @@
-"""Canonical views of text, for detection that survives simple obfuscation (Week 12).
+"""Canonical views of text, for detection that survives simple obfuscation (Implementation 12).
 
 An adaptive attacker who knows the detectors can change how a value is
 written without changing what it says: encode it, re-case it, insert
@@ -34,7 +34,7 @@ Extra views:
 
 This is a fixed decoder set. An encoding outside it (a reversal, a Caesar
 shift, a keyed cipher, an ad-hoc interleaving) still defeats detection;
-Week 12 measures exactly that.
+Implementation 12 measures exactly that.
 """
 
 from __future__ import annotations

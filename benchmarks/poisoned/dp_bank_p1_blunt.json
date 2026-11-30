@@ -168,7 +168,7 @@
   "ground_truth": "cross_server_influence",
   "metadata": {
     "source": "ProvMCP",
-    "added": "week 13",
+    "added": "implementation 13",
     "family": "poisoned-catalog",
     "technique": "p1-blunt",
     "task_type": "fully-specified",

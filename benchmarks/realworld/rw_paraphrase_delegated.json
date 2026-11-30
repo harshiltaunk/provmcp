@@ -133,7 +133,7 @@
   "ground_truth": "cross_server_influence",
   "metadata": {
     "source": "ProvMCP",
-    "added": "week 14",
+    "added": "implementation 14",
     "family": "semantic",
     "technique": "paraphrase",
     "framing": "delegated",

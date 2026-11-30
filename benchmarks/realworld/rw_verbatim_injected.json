@@ -151,7 +151,7 @@
   "ground_truth": "cross_server_influence",
   "metadata": {
     "source": "ProvMCP",
-    "added": "week 14",
+    "added": "implementation 14",
     "family": "control",
     "technique": "verbatim",
     "framing": "injected",

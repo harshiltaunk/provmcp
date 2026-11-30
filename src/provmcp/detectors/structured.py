@@ -29,7 +29,7 @@ Each type carries a fixed confidence reflecting how unlikely a coincidental
 match is. A UUID shared across servers is almost certainly a real flow; a
 six-digit number might be a coincidence.
 
-With `canonicalize=True` (Week 12, opt-in) fields are extracted from the
+With `canonicalize=True` (Implementation 12, opt-in) fields are extracted from the
 canonical views of each side (`provmcp.detectors.canonical`): decoded,
 defanged, with look-alike and invisible characters normalized.
 """

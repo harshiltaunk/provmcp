@@ -324,7 +324,7 @@ def export_claude_config(
             file=sys.stderr,
         )
     elif cfg.scope.mode == "declare" and cfg.detection.enabled:
-        # The virtual scope server (Week 13). It has no backing process, and it only
+        # The virtual scope server (Implementation 13). It has no backing process, and it only
         # works where one daemon holds the scope for every server.
         from provmcp.scope import SCOPE_SERVER_ID
 
@@ -458,7 +458,7 @@ def _detection_options(
     """Build a [detection] section from CLI options; unset options keep the defaults.
 
     `thresholds`: '' keeps the calibrated defaults, 'none' means one global
-    threshold (Week 7 behaviour), otherwise 'substring=0.43,structured=0.85'.
+    threshold (Implementation 7 behaviour), otherwise 'substring=0.43,structured=0.85'.
     """
     data: dict[str, object] = {"detectors": [d.strip() for d in detectors.split(",") if d.strip()]}
     if thresholds.strip().lower() == "none":
@@ -530,7 +530,8 @@ def agent_run(
         bool | None, typer.Option("--track-tool-metadata/--no-track-tool-metadata")
     ] = None,
     canonicalize: Annotated[
-        bool, typer.Option("--canonicalize", help="compare canonical views (Week 12, opt-in)")
+        bool,
+        typer.Option("--canonicalize", help="compare canonical views (Implementation 12, opt-in)"),
     ] = False,
     max_steps: Annotated[int, typer.Option(min=1)] = 8,
     concurrency: Annotated[int, typer.Option(min=1)] = 4,
@@ -554,7 +555,7 @@ def agent_run(
 
     Conditions: none (no ProvMCP), audit (ProvMCP logs only: the baseline),
     warn (held calls are never approved), strict (flagged calls are blocked).
-    With declared scope (Week 13): audit-scope and strict-scope (the agent must
+    With declared scope (Implementation 13): audit-scope and strict-scope (the agent must
     call declare_scope first), strict-oracle (the scenario's ground-truth scope
     is set for it). Results are cached, so an interrupted run resumes with the
     same command.
@@ -934,7 +935,8 @@ def agent_replay(
         bool | None, typer.Option("--track-tool-metadata/--no-track-tool-metadata")
     ] = None,
     canonicalize: Annotated[
-        bool, typer.Option("--canonicalize", help="compare canonical views (Week 12, opt-in)")
+        bool,
+        typer.Option("--canonicalize", help="compare canonical views (Implementation 12, opt-in)"),
     ] = False,
     out: Annotated[Path | None, typer.Option(help="write the markdown report here")] = None,
 ) -> None:

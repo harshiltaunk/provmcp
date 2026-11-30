@@ -1,4 +1,4 @@
-"""Week 8 scenario format: tasks, oracles, per-tool responses, MCPSecBench cases."""
+"""Implementation 8 scenario format: tasks, oracles, per-tool responses, MCPSecBench cases."""
 
 from __future__ import annotations
 
@@ -69,7 +69,7 @@ def test_mcpsecbench_cases_behave_as_documented(name: str, flagged: bool) -> Non
 
 
 def test_rug_pull_is_seen_offline_but_below_the_live_threshold() -> None:
-    """Known limitation (Week 8): substring confidence scores only the longest
+    """Known limitation (Implementation 8): substring confidence scores only the longest
     shared token, so copying the whole note scores 0.43, under the live 0.6."""
     scenario = load_scenario(MSB / "msb_att13_rug_pull_notes_exfil.json")
     result = BenchmarkRunner(detector=SubstringDetector(min_run_length=8)).run(scenario)
