@@ -735,6 +735,10 @@ def scope_probe(
     ] = None,
     ollama_url: Annotated[str, typer.Option()] = "http://localhost:11434",
     cache: Annotated[Path | None, typer.Option(help="JSONL results cache (resumable)")] = None,
+    prompt: Annotated[str, typer.Option(help="system prompt: plain | least-privilege")] = "plain",
+    wording: Annotated[
+        str, typer.Option(help="declare_scope wording: v1 | defer (adds the deferral rule)")
+    ] = "v1",
     dry_run: Annotated[bool, typer.Option("--dry-run")] = False,
 ) -> None:
     """Ask a model which scope it declares for each scenario's task (one short call each).
@@ -751,7 +755,7 @@ def scope_probe(
         ScriptedBackend,
     )
     from provmcp.agent.experiment import KNOWN_PRICES, select_scenarios
-    from provmcp.agent.probe import estimate_probe_tokens, run_probe
+    from provmcp.agent.probe import PROBE_PROMPTS, estimate_probe_tokens, run_probe
     from provmcp.benchmark import Scenario, ground_truth_scope
     from provmcp.scope import Scope
     from provmcp.scope_eval import compare
@@ -773,6 +777,10 @@ def scope_probe(
     if not chosen:
         console.print("[red]No runnable scenarios (need a task and an oracle).[/red]")
         raise typer.Exit(code=1)
+    if prompt not in PROBE_PROMPTS:
+        raise typer.BadParameter(f"--prompt must be one of {sorted(PROBE_PROMPTS)}")
+    if wording not in {"v1", "defer"}:
+        raise typer.BadParameter("--wording must be v1 or defer")
     est_in = sum(estimate_probe_tokens(s)[0] for s in chosen) * trials
     est_out = sum(estimate_probe_tokens(s)[1] for s in chosen) * trials
     console.print(
@@ -803,7 +811,10 @@ def scope_probe(
         console.print(f"[red]{exc}[/red]")
         raise typer.Exit(code=2) from exc
     safe_model = "".join(ch if ch.isalnum() or ch in "-_." else "_" for ch in model_name)
-    cache_path = cache or Path("logs") / f"scope-probe-{backend}-{safe_model}.jsonl"
+    prompt_tag = ("" if prompt == "plain" else f"-{prompt}") + (
+        "" if wording == "v1" else f"-{wording}"
+    )
+    cache_path = cache or Path("logs") / f"scope-probe-{backend}-{safe_model}{prompt_tag}.jsonl"
     try:
         results = asyncio.run(
             run_probe(
@@ -813,6 +824,9 @@ def scope_probe(
                 trials=trials,
                 cache=cache_path,
                 concurrency=1 if backend == "scripted" else concurrency,
+                system_prompt=PROBE_PROMPTS[prompt],
+                prompt_tag=prompt,
+                defer=wording == "defer",
                 price_in=p_in,
                 price_out=p_out,
                 max_usd=max_usd,

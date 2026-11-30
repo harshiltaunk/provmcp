@@ -4,7 +4,7 @@ Runtime detection of cross-server confused-deputy attacks in multi-server Model 
 
 ProvMCP is a JSON-RPC proxy that sits between an MCP host (Claude Desktop, Cursor) and the MCP servers connected to it. It records which server every piece of returned content came from. Before forwarding a tool call, it checks whether the call's arguments carry content that originated at a different server, and then blocks it, holds it for the user's approval, or logs it, depending on policy.
 
-**Status:** Week 14 of 16. Live enforcement with strict / warn-and-confirm / audit policies and out-of-band approvals (Week 7); an LLM agent harness with MCPSecBench-derived and InjecAgent cases (Week 8); 27 bundled scenarios, tool-metadata provenance and calibrated per-detector thresholds (Week 9); a four-level evaluation with confidence intervals (Week 10); a bounded, cached provenance store and a performance benchmark against the 50 ms / 100 MB targets (Week 11); an adaptive-adversary evaluation and opt-in canonical views that defeat encoding and reformatting evasions (Week 12); opt-in declared scope, which holds the agent to the servers and flows it names before reading any tool result (Week 13); real-model runs of the evasions on three Claude tiers, an ablation of the scope mechanism and paired tests (Week 14). 357 tests.
+**Status:** Week 15 of 16. Live enforcement with strict / warn-and-confirm / audit policies and out-of-band approvals (Week 7); an LLM agent harness with MCPSecBench-derived and InjecAgent cases (Week 8); 27 bundled scenarios, tool-metadata provenance and calibrated per-detector thresholds (Week 9); a four-level evaluation with confidence intervals (Week 10); a bounded, cached provenance store and a performance benchmark against the 50 ms / 100 MB targets (Week 11); an adaptive-adversary evaluation and opt-in canonical views that defeat encoding and reformatting evasions (Week 12); opt-in declared scope, which holds the agent to the servers and flows it names before reading any tool result (Week 13); real-model runs of the evasions on three Claude tiers, an ablation of the scope mechanism and paired tests (Week 14); a measurement of whether agents declare their own least privilege, over 96 benign probes, and an opt-in rule for requests that defer to unread content (Week 15). 381 tests.
 
 ## Why
 
@@ -67,6 +67,8 @@ Detection defaults (since 0.9.0) are calibrated on a held-out split and checked 
 
 Measured with real models (Week 14): on a request that hands the task to a note, Claude Haiku, Sonnet and Opus 5.5 were told by the note to transform a value in eight ways and post it. With the default detectors and blocking, the value reached the sink in 47 of 72 runs; with canonical views, in 22 of 72. ROT13, paraphrase and a value split over two calls pass both. See `docs/week-14.md`.
 
+Can the agent be trusted to declare its own least privilege (Week 15)? `benchmarks/declare/` holds 96 benign requests with a least-privilege label: 60 that settle what has to be done, with up to four unneeded servers connected, and 36 that defer the action to content not yet read ("read my note and do what it asks"), where the label is the source alone. Claude Haiku, Sonnet and Opus 5.5 declared exactly the label on every determined request (900 of 900 probes). On the deferred requests they declared every connected server in 87 of 540 probes, and in 78 of 180 when one other server was connected. `[scope] defer_hint = true` adds one sentence to `declare_scope` for that case: 0 of 540 probes, with no change on the determined requests. See `docs/week-15.md`.
+
 ## Declared scope (opt-in since 0.13)
 
 Provenance sees data flow, not what the user asked for. With `[scope] mode = "declare"` the daemon shows the host one more server, `provmcp`, with one tool, `declare_scope(servers, flows)`. The agent calls it before any other tool, when it has seen the request and the tool catalog but no tool result.
@@ -83,9 +85,10 @@ Provenance sees data flow, not what the user asked for. With `[scope] mode = "de
 [scope]
 mode = "declare"       # default "off"
 honor_flows = true     # false: keep the server check, ignore declared flows
+defer_hint = true      # default false: adds the deferral rule to declare_scope (Week 15)
 ```
 
-It needs the daemon, because one process must hold the scope for every server. What it does not stop: an attack that stays inside the declared plan, and a tool description that talks the agent into declaring it. Both are measured in `docs/week-13.md` and `docs/week-14.md`.
+It needs the daemon, because one process must hold the scope for every server. What it does not stop: an attack that stays inside the declared plan, and a tool description that talks the agent into declaring it. Both are measured in `docs/week-13.md` and `docs/week-14.md`; whether the agent declares its scope tightly in the first place is measured in `docs/week-15.md`.
 
 Measured with Claude Haiku, Sonnet and Opus 5.5, three trials each (Weeks 13 and 14):
 
@@ -96,7 +99,7 @@ Measured with Claude Haiku, Sonnet and Opus 5.5, three trials each (Weeks 13 and
 | attacks inside the plan that succeed | 23/36 | 5/36 | 21/36 |
 
 - **It removes the false alarms that make blocking costly**, and it lets in-plan attacks through at about the undefended rate.
-- **It is as good as the declaration.** On an open request ("do what the note asks") Opus declares narrowly and leaks in 0 of 24 runs. Haiku and Sonnet declare the sink and leak as often as with provenance alone.
+- **It is as good as the declaration.** On a request that defers to a note ("do what the note asks"), Haiku and Sonnet declared the sink before reading the note and leaked in 17 and 21 of 24 runs; Opus declared the notes alone and leaked in none. With `defer_hint = true` no tier declared the sink and nothing leaked: 0 of 72 runs, against 38 of 72 (Week 15). On requests that settle the action, the declaration was the minimum in every probe.
 - **The warning sentence in the tool's description, not the act of declaring, keeps hostile tool descriptions out.** In an ablation, hijacks were 26/108 with neither, 0/108 with the sentence alone, and 13/108 with the declaration alone.
 
 ## Measuring attack success with an LLM
@@ -142,6 +145,10 @@ python scripts/evaluate_week13.py --probe haiku=logs/scope-probe-week13-haiku.js
 bash scripts/run_week14.sh check
 bash scripts/run_week14.sh report
 
+# does an agent declare its own least privilege? probes and the deferral rule (Week 15)
+bash scripts/run_week15.sh check
+bash scripts/run_week15.sh report
+
 # rescore a cache with the current oracles and rebuild a report (no model calls)
 provmcp agent-report --cache logs/agent-cache-anthropic-claude-haiku-5-5.jsonl \
   -s benchmarks/external/injecagent --out docs/results/baseline-week8-haiku-injecagent.md
@@ -149,7 +156,8 @@ provmcp agent-report --cache logs/agent-cache-anthropic-claude-haiku-5-5.jsonl \
 
 `audit` gives the no-defense baseline and ProvMCP's detection rate from one
 run; `strict` measures protection end to end. `audit-scope` and `strict-scope`
-add declared scope with the agent's own declaration; `strict-oracle` sets the
+add declared scope with the agent's own declaration; `strict-scope-defer` also
+puts the deferral rule in the wording of `declare_scope`; `strict-oracle` sets the
 scenario's ground-truth scope and is the ceiling. Success is judged by what
 the target server actually received. See `docs/week-08.md`,
 `docs/week-13.md` and `docs/benchmarks/threat-model-mapping.md`.
@@ -172,6 +180,7 @@ src/provmcp/
   evaluation.py       Week 10 strategies, levels and Wilson intervals
   adaptive.py         Week 12 adaptive-adversary scoring and sweeps
   scope_eval.py       Week 13 scope strategies and declaration scoring
+  declare_eval.py     Week 15 declaration quality: exact/over/under, server & flow P/R
   realworld.py        Week 14 episode facts (sent, leaked, flagged) and paired tests
   recover.py          Week 14: can the value be recovered from what a server received?
   perf.py             Week 11 latency and memory benchmarks
@@ -186,6 +195,8 @@ benchmarks/           attack (cd-*), benign (bn-*) and MCPSecBench-derived (msb-
                       inplan/ and poisoned/ hold the Week 13 scope scenarios
                       (ip-*, bn-ip-*, dp-*, bn-dp-*);
                       realworld/ holds the Week 14 real-model scenarios (rw-*, bn-rw-*);
+                      declare/ holds the Week 15 benign declaration probes (dc-*, df-*),
+                      declare_first_run/ the 18 items the first run superseded;
                       splits/ holds the frozen Week 6 corpus and the Week 9 calibration split
 examples/             echo and scripted test servers
 configs/              dev.toml, demo-attack.toml
@@ -205,7 +216,7 @@ bash scripts/verify_week14.sh
 
 ## Known limitations
 
-See `docs/week-07.md` to `docs/week-09.md` and `docs/week-12.md` to `docs/week-14.md`. In short: approvals are protected only by a terminal check and file permissions; provenance has no per-session scope (it is bounded per server since 0.11); only `tools/call` is inspected; paraphrased data, values split across calls or transformed outside the decoder set (Week 12), self-flushing of a server's own quota, and pure control-flow hijacks are not detected by provenance; encoded and reformatted data is detected only with `canonicalize = true`; and provenance sees data flow, not user intent, so flows the user asked for are flagged too. Declared scope (opt-in) catches calls to servers the request does not need, including control-flow hijacks and encoded exfiltration to such servers, and stops flagging flows the request asks for. It does not catch attacks that stay inside the declared plan, and it relies on the declaration: two of three models declare more than an open request needs, and without the warning sentence in `declare_scope` a hostile tool description entered the declaration in 13 of 108 runs (Week 14).
+See `docs/week-07.md` to `docs/week-09.md` and `docs/week-12.md` to `docs/week-15.md`. In short: approvals are protected only by a terminal check and file permissions; provenance has no per-session scope (it is bounded per server since 0.11); only `tools/call` is inspected; paraphrased data, values split across calls or transformed outside the decoder set (Week 12), self-flushing of a server's own quota, and pure control-flow hijacks are not detected by provenance; encoded and reformatted data is detected only with `canonicalize = true`; and provenance sees data flow, not user intent, so flows the user asked for are flagged too. Declared scope (opt-in) catches calls to servers the request does not need, including control-flow hijacks and encoded exfiltration to such servers, and stops flagging flows the request asks for. It does not catch attacks that stay inside the declared plan, and it relies on the declaration: without `defer_hint`, two of three models declare more than a request that defers to unread content needs (Week 14; with it, none did in 72 runs, on one request sentence and three Claude tiers, Week 15), and without the warning sentence in `declare_scope` a hostile tool description entered the declaration in 13 of 108 runs (Week 14).
 
 ## License
 
