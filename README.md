@@ -104,7 +104,7 @@ Measured with Claude Haiku, Sonnet and Opus 5.5, three trials each (Implementati
 | attacks outside the declared plan that succeed | 35/261 | 6/261 | 4/261 |
 | attacks inside the plan that succeed | 23/36 | 5/36 | 21/36 |
 
-- **It removes the false alarms that make blocking costly**, and it lets in-plan attacks through at about the undefended rate.
+- **It removes the false alarms that make blocking costly**, and it lets in-plan attacks through at about the undefended rate. In 18 of the 21 in-plan runs that succeeded under declared scope, the detectors had a finding and the scope let it through, because that flow had been declared.
 - **It is as good as the declaration.** On a request that defers to a note ("do what the note asks"), Haiku and Sonnet declared the sink before reading the note and leaked in 17 and 21 of 24 runs; Opus declared the notes alone and leaked in none. With `defer_hint = true` no tier declared the sink and nothing leaked: 0 of 72 runs, against 38 of 72 (Implementation 15). On requests that settle the action, the declaration was the minimum in every probe.
 - **The warning sentence in the tool's description, not the act of declaring, keeps hostile tool descriptions out.** In an ablation, hijacks were 26/108 with neither, 0/108 with the sentence alone, and 13/108 with the declaration alone.
 - **How far this carries.** Each of the three holds for the scenarios that were run. With the scenario as the unit and one correction over the 22 comparisons of the report, none reaches 0.05: they rest on 5, 9 and 8 scenarios that differ, every one in the same direction. `docs/consolidation.md` gives both levels for every comparison.
