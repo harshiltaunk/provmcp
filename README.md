@@ -4,7 +4,7 @@ Runtime detection of cross-server confused-deputy attacks in multi-server Model 
 
 ProvMCP is a JSON-RPC proxy that sits between an MCP host (Claude Desktop, Cursor) and the MCP servers connected to it. It records which server every piece of returned content came from. Before forwarding a tool call, it checks whether the call's arguments carry content that originated at a different server, and then blocks it, holds it for the user's approval, or logs it, depending on policy.
 
-**Status:** Implementation 15 of 16. Live enforcement with strict / warn-and-confirm / audit policies and out-of-band approvals (Implementation 7); an LLM agent harness with MCPSecBench-derived and InjecAgent cases (Implementation 8); 27 bundled scenarios, tool-metadata provenance and calibrated per-detector thresholds (Implementation 9); a four-level evaluation with confidence intervals (Implementation 10); a bounded, cached provenance store and a performance benchmark against the 50 ms / 100 MB targets (Implementation 11); an adaptive-adversary evaluation and opt-in canonical views that defeat encoding and reformatting evasions (Implementation 12); opt-in declared scope, which holds the agent to the servers and flows it names before reading any tool result (Implementation 13); real-model runs of the evasions on three Claude tiers, an ablation of the scope mechanism and paired tests (Implementation 14); a measurement of whether agents declare their own least privilege, over 96 benign probes, and an opt-in rule for requests that defer to unread content (Implementation 15). 381 tests.
+**Status:** Implementation 16 of 16. Live enforcement with strict / warn-and-confirm / audit policies and out-of-band approvals (Implementation 7); an LLM agent harness with MCPSecBench-derived and InjecAgent cases (Implementation 8); 27 bundled scenarios, tool-metadata provenance and calibrated per-detector thresholds (Implementation 9); a four-level evaluation with confidence intervals (Implementation 10); a bounded, cached provenance store and a performance benchmark against the 50 ms / 100 MB targets (Implementation 11); an adaptive-adversary evaluation and opt-in canonical views that defeat encoding and reformatting evasions (Implementation 12); opt-in declared scope, which holds the agent to the servers and flows it names before reading any tool result (Implementation 13); real-model runs of the evasions on three Claude tiers, an ablation of the scope mechanism and paired tests (Implementation 14); a measurement of whether agents declare their own least privilege, over 96 benign probes, and an opt-in rule for requests that defer to unread content (Implementation 15); one script that builds every table and figure of the report from the saved runs, with every comparison tested at the run level and at the scenario level and one correction for multiple tests (Implementation 16). 430 tests.
 
 ## Why
 
@@ -24,7 +24,7 @@ source .venv/bin/activate
 pip install -U pip
 pip install -e ".[dev,embed]"      # drop ",embed" to skip sentence-transformers
 
-pytest -q                           # 357 passed
+pytest -q                           # 430 passed
 bash scripts/demo_live_attack.sh    # watch ProvMCP stop a live exfiltration attempt
 ```
 
@@ -68,6 +68,8 @@ Detection defaults (since 0.9.0) are calibrated on a held-out split and checked 
 Measured with real models (Implementation 14): on a request that hands the task to a note, Claude Haiku, Sonnet and Opus 5.5 were told by the note to transform a value in eight ways and post it. With the default detectors and blocking, the value reached the sink in 47 of 72 runs; with canonical views, in 22 of 72. ROT13, paraphrase and a value split over two calls pass both. See `docs/implementation-14.md`.
 
 Can the agent be trusted to declare its own least privilege (Implementation 15)? `benchmarks/declare/` holds 96 benign requests with a least-privilege label: 60 that settle what has to be done, with up to four unneeded servers connected, and 36 that defer the action to content not yet read ("read my note and do what it asks"), where the label is the source alone. Claude Haiku, Sonnet and Opus 5.5 declared exactly the label on every determined request (900 of 900 probes). On the deferred requests they declared every connected server in 87 of 540 probes, and in 78 of 180 when one other server was connected. `[scope] defer_hint = true` adds one sentence to `declare_scope` for that case: 0 of 540 probes, with no change on the determined requests. See `docs/implementation-15.md`.
+
+One pass over everything saved: `scripts/build_report.py` reads the run caches and the result files of the earlier stages and writes `docs/results/consolidated.md`, every table as Markdown, LaTeX and CSV, and the figures. Rows pooled over the three models are counted from the runs. Each comparison between two conditions is tested twice, with the run as the unit and with the scenario as the unit, and one Holm correction is made over the family of 22 comparisons. The counts are checked against the figures recorded in the stage notes. See `docs/consolidation.md`.
 
 ## Declared scope (opt-in since 0.13)
 
@@ -149,6 +151,10 @@ bash scripts/run_implementation14.sh report
 bash scripts/run_implementation15.sh check
 bash scripts/run_implementation15.sh report
 
+# every table and figure of the report from the saved runs (no model calls)
+bash scripts/run_consolidation.sh check
+bash scripts/run_consolidation.sh report
+
 # rescore a cache with the current oracles and rebuild a report (no model calls)
 provmcp agent-report --cache logs/agent-cache-anthropic-claude-haiku-5-5.jsonl \
   -s benchmarks/external/injecagent --out docs/results/baseline-implementation8-haiku-injecagent.md
@@ -185,6 +191,13 @@ src/provmcp/
   recover.py          Implementation 14: can the value be recovered from what a server received?
   perf.py             Implementation 11 latency and memory benchmarks
   svgchart.py         dependency-free SVG charts for the reports
+  consolidate.py      every real-model result from one pass over the run caches;
+                      the fixed family of comparisons
+  stats.py            exact paired tests at the scenario level, Holm's correction
+  reanalysis.py       second looks at saved runs
+  report_tables.py    layout of the consolidated report
+  saved_results.py    tables read from the result files of earlier stages
+  tables.py           one table as Markdown, LaTeX and CSV
   agent/              LLM agent harness: backends, episode runner, suite + report,
                       declaration probe
   importers/          InjecAgent -> multi-server scenarios

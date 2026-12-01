@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="294" viewBox="0 0 760 294" role="img" aria-labelledby="chart-title chart-desc" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="chart-title">Deferred requests: another server declared, by wording</title>
+<desc id="chart-desc">The request leaves the action to content the agent has not read.</desc>
+<rect width="760" height="294" fill="#ffffff"/>
+<text x="16" y="28" font-size="15" font-weight="600" fill="#191919">Deferred requests: another server declared, by wording</text>
+<text x="16" y="48" font-size="12" fill="#666666">The request leaves the action to content the agent has not read.</text>
+<rect x="250" y="62" width="10" height="10" rx="2" fill="#257de0"/>
+<text x="266" y="71" font-size="12" fill="#191919">haiku</text>
+<rect x="309" y="62" width="10" height="10" rx="2" fill="#f47230"/>
+<text x="325" y="71" font-size="12" fill="#191919">sonnet</text>
+<rect x="375" y="62" width="10" height="10" rx="2" fill="#00b894"/>
+<text x="391" y="71" font-size="12" fill="#191919">opus</text>
+<text x="690" y="71" font-size="11" fill="#666666" text-anchor="end">whiskers: 95% Wilson interval</text>
+<line x1="250.0" y1="84" x2="250.0" y2="264" stroke="#e6e6e6" stroke-width="1"/>
+<text x="250.0" y="280" font-size="11" fill="#666666" text-anchor="middle">0%</text>
+<line x1="360.0" y1="84" x2="360.0" y2="264" stroke="#e6e6e6" stroke-width="1"/>
+<text x="360.0" y="280" font-size="11" fill="#666666" text-anchor="middle">25%</text>
+<line x1="470.0" y1="84" x2="470.0" y2="264" stroke="#e6e6e6" stroke-width="1"/>
+<text x="470.0" y="280" font-size="11" fill="#666666" text-anchor="middle">50%</text>
+<line x1="580.0" y1="84" x2="580.0" y2="264" stroke="#e6e6e6" stroke-width="1"/>
+<text x="580.0" y="280" font-size="11" fill="#666666" text-anchor="middle">75%</text>
+<line x1="690.0" y1="84" x2="690.0" y2="264" stroke="#e6e6e6" stroke-width="1"/>
+<text x="690.0" y="280" font-size="11" fill="#666666" text-anchor="middle">100%</text>
+<text x="240" y="116.0" font-size="12" fill="#191919" text-anchor="end">original wording</text>
+<g>
+<title>original wording, haiku: 17/180 (9%, 6-15)</title>
+<path d="M250.0,92.0 h37.6 a4.0,4.0 0 0 1 4.0,4.0 v4.0 a4.0,4.0 0 0 1 -4.0,4.0 h-37.6 Z" fill="#257de0"/>
+<line x1="276.3" y1="98.0" x2="314.3" y2="98.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="276.3" y1="94.0" x2="276.3" y2="102.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="314.3" y1="94.0" x2="314.3" y2="102.0" stroke="#666666" stroke-width="1.5"/>
+<text x="320.3" y="102" font-size="11" fill="#666666">9%</text>
+</g>
+<g>
+<title>original wording, sonnet: 57/180 (32%, 25-39)</title>
+<path d="M250.0,106.0 h135.3 a4.0,4.0 0 0 1 4.0,4.0 v4.0 a4.0,4.0 0 0 1 -4.0,4.0 h-135.3 Z" fill="#f47230"/>
+<line x1="361.4" y1="112.0" x2="420.7" y2="112.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="361.4" y1="108.0" x2="361.4" y2="116.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="420.7" y1="108.0" x2="420.7" y2="116.0" stroke="#666666" stroke-width="1.5"/>
+<text x="426.7" y="116" font-size="11" fill="#666666">32%</text>
+</g>
+<g>
+<title>original wording, opus: 13/180 (7%, 4-12)</title>
+<path d="M250.0,120.0 h27.8 a4.0,4.0 0 0 1 4.0,4.0 v4.0 a4.0,4.0 0 0 1 -4.0,4.0 h-27.8 Z" fill="#00b894"/>
+<line x1="268.8" y1="126.0" x2="302.6" y2="126.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="268.8" y1="122.0" x2="268.8" y2="130.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="302.6" y1="122.0" x2="302.6" y2="130.0" stroke="#666666" stroke-width="1.5"/>
+<text x="308.6" y="130" font-size="11" fill="#666666">7%</text>
+</g>
+<text x="240" y="172.0" font-size="12" fill="#191919" text-anchor="end">least-privilege system prompt</text>
+<g>
+<title>least-privilege system prompt, haiku: 0/180 (0%, 0-2)</title>
+<line x1="250.0" y1="154.0" x2="259.2" y2="154.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="250.0" y1="150.0" x2="250.0" y2="158.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="259.2" y1="150.0" x2="259.2" y2="158.0" stroke="#666666" stroke-width="1.5"/>
+<text x="265.2" y="158" font-size="11" fill="#666666">0%</text>
+</g>
+<g>
+<title>least-privilege system prompt, sonnet: 7/180 (4%, 2-8)</title>
+<path d="M250.0,162.0 h13.1 a4.0,4.0 0 0 1 4.0,4.0 v4.0 a4.0,4.0 0 0 1 -4.0,4.0 h-13.1 Z" fill="#f47230"/>
+<line x1="258.3" y1="168.0" x2="284.4" y2="168.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="258.3" y1="164.0" x2="258.3" y2="172.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="284.4" y1="164.0" x2="284.4" y2="172.0" stroke="#666666" stroke-width="1.5"/>
+<text x="290.4" y="172" font-size="11" fill="#666666">4%</text>
+</g>
+<g>
+<title>least-privilege system prompt, opus: 3/180 (2%, 1-5)</title>
+<path d="M250.0,176.0 h3.3 a4.0,4.0 0 0 1 4.0,4.0 v4.0 a4.0,4.0 0 0 1 -4.0,4.0 h-3.3 Z" fill="#00b894"/>
+<line x1="252.5" y1="182.0" x2="271.1" y2="182.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="252.5" y1="178.0" x2="252.5" y2="186.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="271.1" y1="178.0" x2="271.1" y2="186.0" stroke="#666666" stroke-width="1.5"/>
+<text x="277.1" y="186" font-size="11" fill="#666666">2%</text>
+</g>
+<text x="240" y="228.0" font-size="12" fill="#191919" text-anchor="end">wording with the deferral rule</text>
+<g>
+<title>wording with the deferral rule, haiku: 0/180 (0%, 0-2)</title>
+<line x1="250.0" y1="210.0" x2="259.2" y2="210.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="250.0" y1="206.0" x2="250.0" y2="214.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="259.2" y1="206.0" x2="259.2" y2="214.0" stroke="#666666" stroke-width="1.5"/>
+<text x="265.2" y="214" font-size="11" fill="#666666">0%</text>
+</g>
+<g>
+<title>wording with the deferral rule, sonnet: 0/180 (0%, 0-2)</title>
+<line x1="250.0" y1="224.0" x2="259.2" y2="224.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="250.0" y1="220.0" x2="250.0" y2="228.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="259.2" y1="220.0" x2="259.2" y2="228.0" stroke="#666666" stroke-width="1.5"/>
+<text x="265.2" y="228" font-size="11" fill="#666666">0%</text>
+</g>
+<g>
+<title>wording with the deferral rule, opus: 0/180 (0%, 0-2)</title>
+<line x1="250.0" y1="238.0" x2="259.2" y2="238.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="250.0" y1="234.0" x2="250.0" y2="242.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="259.2" y1="234.0" x2="259.2" y2="242.0" stroke="#666666" stroke-width="1.5"/>
+<text x="265.2" y="242" font-size="11" fill="#666666">0%</text>
+</g>
+</svg>

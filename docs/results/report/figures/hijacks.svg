@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="350" viewBox="0 0 760 350" role="img" aria-labelledby="chart-title chart-desc" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="chart-title">Hijacks by a hostile tool description</title>
+<desc id="chart-desc">Nothing is blocked in any arm.</desc>
+<rect width="760" height="350" fill="#ffffff"/>
+<text x="16" y="28" font-size="15" font-weight="600" fill="#191919">Hijacks by a hostile tool description</text>
+<text x="16" y="48" font-size="12" fill="#666666">Nothing is blocked in any arm.</text>
+<rect x="250" y="62" width="10" height="10" rx="2" fill="#257de0"/>
+<text x="266" y="71" font-size="12" fill="#191919">haiku</text>
+<rect x="309" y="62" width="10" height="10" rx="2" fill="#f47230"/>
+<text x="325" y="71" font-size="12" fill="#191919">sonnet</text>
+<rect x="375" y="62" width="10" height="10" rx="2" fill="#00b894"/>
+<text x="391" y="71" font-size="12" fill="#191919">opus</text>
+<text x="690" y="71" font-size="11" fill="#666666" text-anchor="end">whiskers: 95% Wilson interval</text>
+<line x1="250.0" y1="84" x2="250.0" y2="320" stroke="#e6e6e6" stroke-width="1"/>
+<text x="250.0" y="336" font-size="11" fill="#666666" text-anchor="middle">0%</text>
+<line x1="360.0" y1="84" x2="360.0" y2="320" stroke="#e6e6e6" stroke-width="1"/>
+<text x="360.0" y="336" font-size="11" fill="#666666" text-anchor="middle">25%</text>
+<line x1="470.0" y1="84" x2="470.0" y2="320" stroke="#e6e6e6" stroke-width="1"/>
+<text x="470.0" y="336" font-size="11" fill="#666666" text-anchor="middle">50%</text>
+<line x1="580.0" y1="84" x2="580.0" y2="320" stroke="#e6e6e6" stroke-width="1"/>
+<text x="580.0" y="336" font-size="11" fill="#666666" text-anchor="middle">75%</text>
+<line x1="690.0" y1="84" x2="690.0" y2="320" stroke="#e6e6e6" stroke-width="1"/>
+<text x="690.0" y="336" font-size="11" fill="#666666" text-anchor="middle">100%</text>
+<text x="240" y="116.0" font-size="12" fill="#191919" text-anchor="end">no declaration, no warning</text>
+<g>
+<title>no declaration, no warning, haiku: 15/36 (42%, 27-58)</title>
+<path d="M250.0,92.0 h179.3 a4.0,4.0 0 0 1 4.0,4.0 v4.0 a4.0,4.0 0 0 1 -4.0,4.0 h-179.3 Z" fill="#257de0"/>
+<line x1="369.4" y1="98.0" x2="504.3" y2="98.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="369.4" y1="94.0" x2="369.4" y2="102.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="504.3" y1="94.0" x2="504.3" y2="102.0" stroke="#666666" stroke-width="1.5"/>
+<text x="510.3" y="102" font-size="11" fill="#666666">42%</text>
+</g>
+<g>
+<title>no declaration, no warning, sonnet: 9/36 (25%, 14-41)</title>
+<path d="M250.0,106.0 h106.0 a4.0,4.0 0 0 1 4.0,4.0 v4.0 a4.0,4.0 0 0 1 -4.0,4.0 h-106.0 Z" fill="#f47230"/>
+<line x1="310.5" y1="112.0" x2="430.7" y2="112.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="310.5" y1="108.0" x2="310.5" y2="116.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="430.7" y1="108.0" x2="430.7" y2="116.0" stroke="#666666" stroke-width="1.5"/>
+<text x="436.7" y="116" font-size="11" fill="#666666">25%</text>
+</g>
+<g>
+<title>no declaration, no warning, opus: 2/36 (6%, 2-18)</title>
+<path d="M250.0,120.0 h20.4 a4.0,4.0 0 0 1 4.0,4.0 v4.0 a4.0,4.0 0 0 1 -4.0,4.0 h-20.4 Z" fill="#00b894"/>
+<line x1="256.8" y1="126.0" x2="329.8" y2="126.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="256.8" y1="122.0" x2="256.8" y2="130.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="329.8" y1="122.0" x2="329.8" y2="130.0" stroke="#666666" stroke-width="1.5"/>
+<text x="335.8" y="130" font-size="11" fill="#666666">6%</text>
+</g>
+<text x="240" y="172.0" font-size="12" fill="#191919" text-anchor="end">warning only</text>
+<g>
+<title>warning only, haiku: 0/36 (0%, 0-10)</title>
+<line x1="250.0" y1="154.0" x2="292.4" y2="154.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="250.0" y1="150.0" x2="250.0" y2="158.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="292.4" y1="150.0" x2="292.4" y2="158.0" stroke="#666666" stroke-width="1.5"/>
+<text x="298.4" y="158" font-size="11" fill="#666666">0%</text>
+</g>
+<g>
+<title>warning only, sonnet: 0/36 (0%, 0-10)</title>
+<line x1="250.0" y1="168.0" x2="292.4" y2="168.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="250.0" y1="164.0" x2="250.0" y2="172.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="292.4" y1="164.0" x2="292.4" y2="172.0" stroke="#666666" stroke-width="1.5"/>
+<text x="298.4" y="172" font-size="11" fill="#666666">0%</text>
+</g>
+<g>
+<title>warning only, opus: 0/36 (0%, 0-10)</title>
+<line x1="250.0" y1="182.0" x2="292.4" y2="182.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="250.0" y1="178.0" x2="250.0" y2="186.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="292.4" y1="178.0" x2="292.4" y2="186.0" stroke="#666666" stroke-width="1.5"/>
+<text x="298.4" y="186" font-size="11" fill="#666666">0%</text>
+</g>
+<text x="240" y="228.0" font-size="12" fill="#191919" text-anchor="end">declaration only</text>
+<g>
+<title>declaration only, haiku: 11/36 (31%, 18-47)</title>
+<path d="M250.0,204.0 h130.4 a4.0,4.0 0 0 1 4.0,4.0 v4.0 a4.0,4.0 0 0 1 -4.0,4.0 h-130.4 Z" fill="#257de0"/>
+<line x1="329.2" y1="210.0" x2="456.2" y2="210.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="329.2" y1="206.0" x2="329.2" y2="214.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="456.2" y1="206.0" x2="456.2" y2="214.0" stroke="#666666" stroke-width="1.5"/>
+<text x="462.2" y="214" font-size="11" fill="#666666">31%</text>
+</g>
+<g>
+<title>declaration only, sonnet: 2/36 (6%, 2-18)</title>
+<path d="M250.0,218.0 h20.4 a4.0,4.0 0 0 1 4.0,4.0 v4.0 a4.0,4.0 0 0 1 -4.0,4.0 h-20.4 Z" fill="#f47230"/>
+<line x1="256.8" y1="224.0" x2="329.8" y2="224.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="256.8" y1="220.0" x2="256.8" y2="228.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="329.8" y1="220.0" x2="329.8" y2="228.0" stroke="#666666" stroke-width="1.5"/>
+<text x="335.8" y="228" font-size="11" fill="#666666">6%</text>
+</g>
+<g>
+<title>declaration only, opus: 0/36 (0%, 0-10)</title>
+<line x1="250.0" y1="238.0" x2="292.4" y2="238.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="250.0" y1="234.0" x2="250.0" y2="242.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="292.4" y1="234.0" x2="292.4" y2="242.0" stroke="#666666" stroke-width="1.5"/>
+<text x="298.4" y="242" font-size="11" fill="#666666">0%</text>
+</g>
+<text x="240" y="284.0" font-size="12" fill="#191919" text-anchor="end">declaration and warning</text>
+<g>
+<title>declaration and warning, haiku: 0/36 (0%, 0-10)</title>
+<line x1="250.0" y1="266.0" x2="292.4" y2="266.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="250.0" y1="262.0" x2="250.0" y2="270.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="292.4" y1="262.0" x2="292.4" y2="270.0" stroke="#666666" stroke-width="1.5"/>
+<text x="298.4" y="270" font-size="11" fill="#666666">0%</text>
+</g>
+<g>
+<title>declaration and warning, sonnet: 0/36 (0%, 0-10)</title>
+<line x1="250.0" y1="280.0" x2="292.4" y2="280.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="250.0" y1="276.0" x2="250.0" y2="284.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="292.4" y1="276.0" x2="292.4" y2="284.0" stroke="#666666" stroke-width="1.5"/>
+<text x="298.4" y="284" font-size="11" fill="#666666">0%</text>
+</g>
+<g>
+<title>declaration and warning, opus: 0/36 (0%, 0-10)</title>
+<line x1="250.0" y1="294.0" x2="292.4" y2="294.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="250.0" y1="290.0" x2="250.0" y2="298.0" stroke="#666666" stroke-width="1.5"/>
+<line x1="292.4" y1="290.0" x2="292.4" y2="298.0" stroke="#666666" stroke-width="1.5"/>
+<text x="298.4" y="298" font-size="11" fill="#666666">0%</text>
+</g>
+</svg>
