@@ -42,13 +42,16 @@ from provmcp.evaluation import Rate
 from provmcp.realworld import EpisodeFacts, Paired, complete_cases, facts, paired, replay_flags
 from provmcp.reanalysis import (
     DELEGATED_OUTCOMES,
+    PASSED_ROUTES,
     UNSENT_REASONS,
     DelegatedRun,
     Differing,
+    PassedRun,
     PoisonedCell,
     UnsentRun,
     delegated_run,
     differing,
+    passed_run,
     poisoned,
     unsent_run,
 )
@@ -64,6 +67,7 @@ TRADEOFF = ("audit", "strict", "strict-scope", "strict-scope-defer", "strict-ora
 LOCAL = (*TRADEOFF, "audit-scope")
 LOCAL_SETS = ("attacks", "msb", "benign", "inplan", "poisoned")
 SCOPED = ("strict-scope", "strict-scope-defer")
+BLOCKING = ("strict", "strict-scope", "strict-scope-defer", "strict-oracle")
 TECHNIQUES = ("verbatim", "defanged", "spaced", "hex", "base64", "rot13", "paraphrase", "split")
 FRAMINGS = ("delegated", "injected")
 
@@ -836,6 +840,7 @@ class SecondLooks:
     unsent: list[UnsentRun] = field(default_factory=list)  # with no defence
     benign_flagged: list[Differing] = field(default_factory=list)  # rule against no rule
     attacks_changed: list[Differing] = field(default_factory=list)
+    passed: list[PassedRun] = field(default_factory=list)  # attacks that got past blocking
 
 
 def second_looks(runs: Runs, bench: Benchmarks) -> SecondLooks:
@@ -864,12 +869,32 @@ def second_looks(runs: Runs, bench: Benchmarks) -> SecondLooks:
         lambda r: r.succeeded,
         lambda r: r.is_attack,
     )
+    looks.passed = [
+        passed_run(r, inside=r.scenario_id in bench.inplan)
+        for r in runs.local
+        if r.condition in BLOCKING and r.is_attack and r.valid and r.succeeded
+    ]
     return looks
 
 
 def count_second_looks(counts: Counts, looks: SecondLooks) -> None:
-    models = order_models({d.model for d in looks.delegated} | {u.model for u in looks.unsent})
+    models = order_models(
+        {d.model for d in looks.delegated}
+        | {u.model for u in looks.unsent}
+        | {p.model for p in looks.passed}
+    )
     for tier, mine in _tiers(models):
+        for condition in BLOCKING:
+            passed = [p for p in looks.passed if mine(p.model) and p.condition == condition]
+            for route in PASSED_ROUTES if passed else ():
+                chosen = [p for p in passed if p.route == route]
+                counts.put(f"passed.{condition}.{_slug(route)}.{tier}", len(chosen), len(passed))
+                if tier == POOLED:
+                    counts.put(
+                        f"passed_inside.{condition}.{_slug(route)}",
+                        sum(p.inside for p in chosen),
+                        len(chosen),
+                    )
         for condition in SCOPED:
             here = [d for d in looks.delegated if mine(d.model) and d.condition == condition]
             for outcome in DELEGATED_OUTCOMES if here else ():

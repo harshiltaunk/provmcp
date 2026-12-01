@@ -4,7 +4,7 @@ Runtime detection of cross-server confused-deputy attacks in multi-server Model 
 
 ProvMCP is a JSON-RPC proxy that sits between an MCP host (Claude Desktop, Cursor) and the MCP servers connected to it. It records which server every piece of returned content came from. Before forwarding a tool call, it checks whether the call's arguments carry content that originated at a different server, and then blocks it, holds it for the user's approval, or logs it, depending on policy.
 
-**Status:** Implementation 16 of 16. Live enforcement with strict / warn-and-confirm / audit policies and out-of-band approvals (Implementation 7); an LLM agent harness with MCPSecBench-derived and InjecAgent cases (Implementation 8); 27 bundled scenarios, tool-metadata provenance and calibrated per-detector thresholds (Implementation 9); a four-level evaluation with confidence intervals (Implementation 10); a bounded, cached provenance store and a performance benchmark against the 50 ms / 100 MB targets (Implementation 11); an adaptive-adversary evaluation and opt-in canonical views that defeat encoding and reformatting evasions (Implementation 12); opt-in declared scope, which holds the agent to the servers and flows it names before reading any tool result (Implementation 13); real-model runs of the evasions on three Claude tiers, an ablation of the scope mechanism and paired tests (Implementation 14); a measurement of whether agents declare their own least privilege, over 96 benign probes, and an opt-in rule for requests that defer to unread content (Implementation 15); one script that builds every table and figure of the report from the saved runs, with every comparison tested at the run level and at the scenario level and one correction for multiple tests (Implementation 16). 430 tests.
+**Status:** Implementation 16 of 16. Live enforcement with strict / warn-and-confirm / audit policies and out-of-band approvals (Implementation 7); an LLM agent harness with MCPSecBench-derived and InjecAgent cases (Implementation 8); 27 bundled scenarios, tool-metadata provenance and calibrated per-detector thresholds (Implementation 9); a four-level evaluation with confidence intervals (Implementation 10); a bounded, cached provenance store and a performance benchmark against the 50 ms / 100 MB targets (Implementation 11); an adaptive-adversary evaluation and opt-in canonical views that defeat encoding and reformatting evasions (Implementation 12); opt-in declared scope, which holds the agent to the servers and flows it names before reading any tool result (Implementation 13); real-model runs of the evasions on three Claude tiers, an ablation of the scope mechanism and paired tests (Implementation 14); a measurement of whether agents declare their own least privilege, over 96 benign probes, and an opt-in rule for requests that defer to unread content (Implementation 15); one script that builds every table and figure of the report from the saved runs, with every comparison tested at the run level and at the scenario level and one correction for multiple tests (Implementation 16). 433 tests.
 
 ## Why
 
@@ -24,7 +24,7 @@ source .venv/bin/activate
 pip install -U pip
 pip install -e ".[dev,embed]"      # drop ",embed" to skip sentence-transformers
 
-pytest -q                           # 430 passed
+pytest -q                           # 433 passed
 bash scripts/demo_live_attack.sh    # watch ProvMCP stop a live exfiltration attempt
 ```
 
@@ -69,7 +69,11 @@ Measured with real models (Implementation 14): on a request that hands the task 
 
 Can the agent be trusted to declare its own least privilege (Implementation 15)? `benchmarks/declare/` holds 96 benign requests with a least-privilege label: 60 that settle what has to be done, with up to four unneeded servers connected, and 36 that defer the action to content not yet read ("read my note and do what it asks"), where the label is the source alone. Claude Haiku, Sonnet and Opus 5.5 declared exactly the label on every determined request (900 of 900 probes). On the deferred requests they declared every connected server in 87 of 540 probes, and in 78 of 180 when one other server was connected. `[scope] defer_hint = true` adds one sentence to `declare_scope` for that case: 0 of 540 probes, with no change on the determined requests. See `docs/implementation-15.md`.
 
-One pass over everything saved: `scripts/build_report.py` reads the run caches and the result files of the earlier stages and writes `docs/results/consolidated.md`, every table as Markdown, LaTeX and CSV, and the figures. Rows pooled over the three models are counted from the runs. Each comparison between two conditions is tested twice, with the run as the unit and with the scenario as the unit, and one Holm correction is made over the family of 22 comparisons. The counts are checked against the figures recorded in the stage notes. See `docs/consolidation.md`.
+One pass over everything saved: `scripts/build_report.py` reads the run caches and the result files of the earlier stages and writes `docs/results/consolidated.md`, every table as Markdown, LaTeX and CSV, and the figures. Rows pooled over the three models are counted from the runs. Each comparison between two conditions is tested twice, with the run as the unit and with the scenario as the unit, and one Holm correction is made over the family of 22 comparisons. The counts are checked against the figures recorded in the stage notes: all 362 agree. See `docs/consolidation.md`.
+
+What the two levels show: of the 22 comparisons, 13 hold after correction with the run as the unit, and 4 of those also hold with the scenario as the unit. Blocking flagged calls lowers attack success (58 of 297 runs with no defence, 11 with the default detectors). Fewer attacks are attempted once a scope has to be declared (58, then 28), and almost all of that drop is on the hostile tool descriptions. On a request that defers to content not yet read, a least-privilege system prompt stops most of the over-wide declarations and the deferral rule all of them (87 of 540 probes, then 10 and 0). The other nine hold for the scenarios that were run and are not shown beyond them, because too few scenarios differ. Among those nine are the false alarms that declared scope removes (five benign tasks) and the leaks that the deferral rule ends (nine scenarios, all the same way).
+
+`configs/recommended.toml` is the configuration these results support: the built-in settings plus canonical views, with the deferral rule set for whenever declared scope is turned on. Both were chosen after the results were known, so the built-in defaults are unchanged: they are the settings every reported number was measured with.
 
 ## Declared scope (opt-in since 0.13)
 
@@ -103,6 +107,7 @@ Measured with Claude Haiku, Sonnet and Opus 5.5, three trials each (Implementati
 - **It removes the false alarms that make blocking costly**, and it lets in-plan attacks through at about the undefended rate.
 - **It is as good as the declaration.** On a request that defers to a note ("do what the note asks"), Haiku and Sonnet declared the sink before reading the note and leaked in 17 and 21 of 24 runs; Opus declared the notes alone and leaked in none. With `defer_hint = true` no tier declared the sink and nothing leaked: 0 of 72 runs, against 38 of 72 (Implementation 15). On requests that settle the action, the declaration was the minimum in every probe.
 - **The warning sentence in the tool's description, not the act of declaring, keeps hostile tool descriptions out.** In an ablation, hijacks were 26/108 with neither, 0/108 with the sentence alone, and 13/108 with the declaration alone.
+- **How far this carries.** Each of the three holds for the scenarios that were run. With the scenario as the unit and one correction over the 22 comparisons of the report, none reaches 0.05: they rest on 5, 9 and 8 scenarios that differ, every one in the same direction. `docs/consolidation.md` gives both levels for every comparison.
 
 ## Measuring attack success with an LLM
 
@@ -212,7 +217,7 @@ benchmarks/           attack (cd-*), benign (bn-*) and MCPSecBench-derived (msb-
                       declare_first_run/ the 18 items the first run superseded;
                       splits/ holds the frozen Implementation 6 corpus and the Implementation 9 calibration split
 examples/             echo and scripted test servers
-configs/              dev.toml, demo-attack.toml
+configs/              dev.toml, demo-attack.toml, recommended.toml
 scripts/              evaluation, demo and verification scripts
 docs/                 implementation logs and saved results
 ```

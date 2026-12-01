@@ -1,0 +1,46 @@
+# The configuration the evaluation supports.
+#
+#   provmcp run -c configs/recommended.toml
+#
+# It differs from the built-in defaults in the two lines marked "choice". Both were chosen
+# after the results were known, so the built-in defaults stay as they were measured and
+# every number in docs/results/ can still be reproduced with them. The evidence for each
+# choice, and what was not measured, is in docs/consolidation.md.
+#
+# The only server here is the bundled echo server. Replace it with your own.
+# Relative file paths resolve against this file's directory.
+
+[proxy]
+host = "127.0.0.1"
+port = 7337
+policy = "warn_and_confirm"
+audit_log = "../logs/audit.jsonl"
+approvals_file = "../logs/approvals.json"
+
+[detection]
+detectors = ["substring", "structured"]
+allowlist = []
+# Choice 1. Compare both sides after decoding base64, hex, percent-encoding and HTML
+# references, Unicode normalization, case folding, defanging and despacing. A value that is
+# re-encoded on the way is then still tied to its source. ROT13, a paraphrase and a value
+# split over two calls are not caught.
+canonicalize = true
+
+[scope]
+# Declared scope is left off: whether to turn it on depends on what a refused or held call
+# costs you. It removes the false alarms on legitimate cross-server work, and it lets an
+# attack through when the attack stays inside the plan the request calls for.
+# It needs the daemon (`provmcp run`).
+mode = "off"            # "declare" turns it on
+# Choice 2. Whenever declared scope is on, add the deferral rule to `declare_scope`: on a
+# request that leaves the action to content not yet read, declare only what is needed to
+# read it. A task that really was delegated to such content then stops after reading, and
+# the user decides.
+defer_hint = true
+
+[[servers]]
+id = "echo"
+display_name = "Echo (dummy)"
+trust = "trusted"
+transport = "stdio"
+command = ["python", "examples/dummy_server/echo_server.py"]

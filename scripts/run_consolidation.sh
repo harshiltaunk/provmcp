@@ -10,7 +10,8 @@
 #   docs/results/consolidated.md, .json     every table, with what was read
 #   docs/results/report/tables/             each table as .md, .tex and .csv
 #   docs/results/report/figures/            the figures, as .svg
-#   logs/consolidation-summary.md           the same, plus the replies kept for reading
+#   docs/results/report/replies.md          the replies behind two tables, in full
+#   logs/consolidation-summary.md           the report, plus the start of each reply
 # It also compares every count with the figures recorded in the stage notes
 # (docs/results/recorded-figures.json) and lists each difference. Nothing is run again and
 # nothing is spent: there is no API key to give.
@@ -22,8 +23,8 @@ if [ -f .venv/bin/activate ]; then
 fi
 
 STAGE="${1:-}"
-VERSION="0.16.0"
-EXPECTED_TESTS=430
+VERSION="0.16.1"
+EXPECTED_TESTS=433
 LOCAL=(-s benchmarks/attacks -s benchmarks/msb -s benchmarks/benign -s benchmarks/inplan -s benchmarks/poisoned)
 PROBES=(-s benchmarks/declare --include-same-server)
 SUMMARY=logs/consolidation-summary.md
@@ -75,7 +76,7 @@ caches = find_caches(Path("logs"))
 sys.exit(0 if caches.runs or caches.trials or caches.rule or caches.probes else 1)
 PY
   say "report"
-  python scripts/build_report.py --summary "$SUMMARY"
+  python scripts/build_report.py --summary "$SUMMARY" --replies docs/results/report/replies.md
   say "done"
   echo "Send back:  $SUMMARY   (open -R $SUMMARY shows it in Finder)"
 }
@@ -128,7 +129,8 @@ check() {
     --cache "$tmp/logs/scope-probe-anthropic-scripted-defer.jsonl" >/dev/null
   python scripts/build_report.py --logs "$tmp/logs" --results "$tmp/none" \
     --out "$tmp/consolidated.md" --json "$tmp/consolidated.json" --tables "$tmp/tables" \
-    --figures "$tmp/figures" --recorded "$tmp/none.json" | tee "$tmp/out.txt" | head -2
+    --figures "$tmp/figures" --recorded "$tmp/none.json" --replies "$tmp/replies.md" \
+    | tee "$tmp/out.txt" | head -2
   grep -qF "comparisons: 22 of 22" "$tmp/out.txt" \
     || die "dry run: not every comparison of the family could be made"
   grep -qF '| canonical views (`strict-canonical`) | 3/8 | 3/8 (38%, 14-69) | 3/8 (38%, 14-69) |' "$tmp/consolidated.md" \
@@ -141,7 +143,22 @@ check() {
     || die "dry run: under the rule every post of the scripted agent should be refused"
   grep -qF '| local scenarios | attacks that succeed | no defence | default detectors | 33/33 | 7/33 | 26 vs 0 | <0.001 | <0.001 | 26 vs 0 of 33 | <0.001 | <0.001 |' "$tmp/consolidated.md" \
     || die "dry run: the paired tests on the local scenarios do not match"
+  grep -qF '| default detectors (`strict`) | no call was flagged | 6/7 | 6/7 (86%, 49-97) | 1/6 |' "$tmp/consolidated.md" \
+    || die "dry run: 6 of the 7 attacks that pass the default detectors should pass with no call flagged"
+  grep -qF '| declared scope (`strict-scope`) | a finding was let through: the scope declares its flow | 4/8 | 4/8 (50%, 22-78) | 3/4 |' "$tmp/consolidated.md" \
+    || die "dry run: under a declared scope 4 of the 8 attacks that pass should pass on a declared flow"
+  grep -qF '# Replies kept from the saved runs' "$tmp/replies.md" \
+    || die "dry run: the replies were not written"
   rm -rf "$tmp"
+  say "recommended configuration"
+  python - <<'PY' || die "configs/recommended.toml does not load, or does not hold the two choices"
+from provmcp.config import DetectionConfig, ScopeConfig, load_config
+
+config = load_config("configs/recommended.toml")
+assert config.detection.canonicalize and config.scope.defer_hint
+assert not DetectionConfig().canonicalize and not ScopeConfig().defer_hint
+print("canonical views on, the deferral rule set; the built-in defaults are unchanged")
+PY
   printf '\n== check passed ==\n'
 }
 

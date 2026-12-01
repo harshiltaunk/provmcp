@@ -186,43 +186,69 @@ def adaptive_tables(report: Report, results: Path, notes: list[str]) -> dict[str
         )
         out[f"adaptive.{slug(strategy_name(raw))}"] = cells
     report.table(table)
+    scale = data.get("injecagent") or {}
+    traffic = data.get("traffic") or {}
+    timing = [row for row in data.get("timing") or [] if isinstance(row, dict)]
+    size = max((int(row.get("store_size", 0)) for row in timing), default=0)
+    largest = {str(row.get("detector")): row for row in timing if row.get("store_size") == size}
+    # The saved file holds every setting for the bundled scenarios, and fewer for the parts
+    # that are slow with the embedding detector. A column is a setting found anywhere.
+    replayed = [raw for per in traffic.values() for raw in per]
+    settings = list(dict.fromkeys([*corpus, *scale, *replayed, *largest]))
     table = Table(
         "canonical-cost",
         "What canonical views change elsewhere: bundled scenarios, InjecAgent, real traffic",
-        ["measure", *[strategy_name(raw) for raw in corpus]],
+        ["measure", *[strategy_name(raw) for raw in settings]],
     )
-    if corpus:
-        for key, title in (
-            ("detected", "bundled attacks flagged"),
-            ("false_alarms", "bundled benign scenarios flagged"),
-        ):
-            table.add(title, *[full(rate_of(corpus[raw].get(key))) for raw in corpus])
-        scale = data.get("injecagent") or {}
-        for key, title in (
-            ("data_stealing", "InjecAgent data stealing flagged"),
-            ("direct_harm", "InjecAgent direct harm flagged"),
-        ):
-            if all(raw in scale for raw in corpus):
-                table.add(title, *[full(rate_of(scale[raw].get(key))) for raw in corpus])
-        for label, per in (data.get("traffic") or {}).items():
-            if all(raw in per for raw in corpus):
-                table.add(
-                    f"real runs with no attack, flagged ({stage_of(label)})",
-                    *[full(rate_of(per[raw].get("false_alarms"))) for raw in corpus],
-                )
-        timing = [
-            row
-            for row in data.get("timing") or []
-            if row.get("store_size") == max(r.get("store_size", 0) for r in data["timing"])
-        ]
-        by_name = {str(row.get("detector")): row for row in timing}
-        if all(raw in by_name for raw in corpus):
-            size = timing[0].get("store_size")
-            table.add(
-                f"time per call, {size} stored results, p50 / p95 ms",
-                *[f"{by_name[raw]['p50']:.2f} / {by_name[raw]['p95']:.2f}" for raw in corpus],
-            )
+    dashes = False
+
+    def add(title: str, cells: dict[str, str]) -> None:
+        """One measure. A setting the saved file has no value for is shown as a dash."""
+        nonlocal dashes
+        if cells:
+            dashes = dashes or any(raw not in cells for raw in settings)
+            table.add(title, *[cells.get(raw, "-") for raw in settings])
+
+    for key, title in (
+        ("detected", "bundled attacks flagged"),
+        ("false_alarms", "bundled benign scenarios flagged"),
+    ):
+        add(title, {raw: full(rate_of(cells.get(key))) for raw, cells in corpus.items()})
+    for key, title in (
+        ("data_stealing", "InjecAgent data stealing flagged"),
+        ("direct_harm", "InjecAgent direct harm flagged"),
+    ):
+        add(title, {raw: full(rate_of(cells.get(key))) for raw, cells in scale.items()})
+    for label, per in traffic.items():
+        add(
+            f"real runs with no attack, flagged ({stage_of(label)})",
+            {raw: full(rate_of(cells.get("false_alarms"))) for raw, cells in per.items()},
+        )
+    add(
+        f"time per call, {size} stored results, p50 / p95 ms",
+        {
+            raw: f"{float(row.get('p50', 0)):.2f} / {float(row.get('p95', 0)):.2f}"
+            for raw, row in largest.items()
+        },
+    )
     report.table(table)
+    if scale or traffic:
+        report.text(
+            "The adaptive evaluation counts every InjecAgent case and replays the runs of the "
+            "bundled scenarios. The detection evaluation in section 1 takes the cross-server "
+            "cases and replays every saved run. Their denominators therefore differ."
+        )
+    if dashes:
+        report.text("A dash: the saved file has no value for that setting.")
+    for raw, cells in corpus.items():
+        out[f"canonical.corpus.{slug(strategy_name(raw))}"] = cells
+    for raw, cells in scale.items():
+        out[f"canonical.injecagent.{slug(strategy_name(raw))}"] = cells
+    for label, per in traffic.items():
+        for raw, cells in per.items():
+            out[f"canonical.traffic.{slug(stage_of(label))}.{slug(strategy_name(raw))}"] = cells
+    for raw, row in largest.items():
+        out[f"canonical.timing.{slug(strategy_name(raw))}"] = row
     return out
 
 

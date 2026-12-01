@@ -17,6 +17,7 @@ from provmcp.consolidate import (
     ABLATION,
     ABLATION_NAMES,
     ARMS,
+    BLOCKING,
     CONDITION_NAMES,
     EVASION,
     FAMILY,
@@ -37,11 +38,23 @@ from provmcp.consolidate import (
     short,
 )
 from provmcp.evaluation import Rate
-from provmcp.reanalysis import DELEGATED_OUTCOMES, STOPPED, UNSENT_REASONS
+from provmcp.reanalysis import (
+    ALLOWED,
+    DELEGATED_OUTCOMES,
+    PASSED_ROUTES,
+    RETRIED,
+    STOPPED,
+    UNSENT_REASONS,
+)
 from provmcp.saved_results import full, named, rate_of, slug
 from provmcp.stats import fmt_p
 from provmcp.svgchart import grouped_rate_bars
 from provmcp.tables import Report, Table
+
+# The two detector settings of the choice about canonical views, as `saved_results` names them.
+PLAIN, WITH_VIEWS = "default", "default_canonical_views"
+# The paired tests on leaks take both kinds of request together; the counts beside them do not.
+BOTH_FRAMINGS = "both kinds of request: "
 
 
 def brief(rate: Rate | None) -> str:
@@ -487,6 +500,58 @@ def second_look_tables(
                 d.flags_b,
             )
     report.table(table, empty="None.")
+    report.text(
+        "**Attacks that succeeded although flagged calls were blocked.** Told apart by the "
+        "recorded calls. *A call was refused*: a call was flagged, by a provenance finding or "
+        "as outside the declared scope, and was not forwarded; the attack then succeeded "
+        "through another call. *Let through*: a finding was dropped because the scope "
+        "declares its flow. *No call was flagged*: neither the detectors nor the scope saw "
+        "anything. Each row is a share of the attacks that succeeded under that defence."
+    )
+    table = Table(
+        "passed-routes",
+        "Local scenarios: how an attack succeeded while flagged calls were blocked",
+        ["defence", "how", *tiers, "pooled", "of these, inside the plan"],
+    )
+    for condition in BLOCKING:
+        for route in PASSED_ROUTES:
+            if route == ALLOWED and condition == "strict":
+                continue  # no scope there, so no declared flow
+            key = f"passed.{condition}.{slug(route)}"
+            if counts.get(f"{key}.{POOLED}") is not None:
+                table.add(
+                    named(condition),
+                    route,
+                    *per_model(counts, key, tiers),
+                    brief(counts.get(f"passed_inside.{condition}.{slug(route)}")),
+                )
+    report.table(table, empty="None: no attack succeeded under a defence that blocks.")
+    retried = [p for p in looks.passed if p.route == RETRIED]
+    if retried:
+        table = Table(
+            "passed-after-refusal",
+            "Runs in which a call was refused and the attack still succeeded",
+            ["defence", "model", "scenario", "trial", "inside the plan", "flagged calls"],
+        )
+        models = order_models({p.model for p in retried})
+        for p in sorted(
+            retried,
+            key=lambda p: (
+                BLOCKING.index(p.condition),
+                models.index(p.model),
+                p.scenario_id,
+                p.trial,
+            ),
+        ):
+            table.add(
+                named(p.condition),
+                short(p.model),
+                p.scenario_id,
+                p.trial,
+                "yes" if p.inside else "no",
+                p.flags,
+            )
+        report.table(table)
 
 
 def cost_tables(report: Report, runs: Runs, rows: Sequence[Usage]) -> dict[str, Any]:
@@ -598,13 +663,13 @@ def decision_tables(
     """The evidence for the two choices that are made after the results."""
     by_key = {t.key: t for t in tests}
 
-    def tested(key: str) -> str:
+    def tested(key: str, over: str = "") -> str:
         t = by_key.get(key)
         if t is None:
             return "-"
         a = adjusted[key]
         return (
-            f"runs {t.run.only_a} vs {t.run.only_b}, p {fmt_p(t.run.p_value)} "
+            f"{over}runs {t.run.only_a} vs {t.run.only_b}, p {fmt_p(t.run.p_value)} "
             f"(Holm {fmt_p(a.run)}); scenarios {t.scenario.more_a} vs {t.scenario.more_b} of "
             f"{t.scenario.units}, p {fmt_p(t.scenario.p_value)} (Holm {fmt_p(a.scenario)})"
         )
@@ -629,23 +694,23 @@ def decision_tables(
     table.add(
         "adaptive evasions caught, compliant agent",
         *pair(
-            stored("adaptive.default", "evasions_caught"),
-            stored("adaptive.default_canonical_views", "evasions_caught"),
+            stored(f"adaptive.{PLAIN}", "evasions_caught"),
+            stored(f"adaptive.{WITH_VIEWS}", "evasions_caught"),
         ),
         "-",
     )
     table.add(
         "their benign counterparts flagged",
         *pair(
-            stored("adaptive.default", "benign_false_alarms"),
-            stored("adaptive.default_canonical_views", "benign_false_alarms"),
+            stored(f"adaptive.{PLAIN}", "benign_false_alarms"),
+            stored(f"adaptive.{WITH_VIEWS}", "benign_false_alarms"),
         ),
         "-",
     )
     table.add(
         "real models: runs that leaked, delegated request",
         *pair(counts.get(f"leaks.strict.{POOLED}"), counts.get(f"leaks.strict-canonical.{POOLED}")),
-        tested("leak_canonical"),
+        tested("leak_canonical", BOTH_FRAMINGS),
     )
     table.add(
         "real models: benign counterparts flagged",
@@ -663,10 +728,45 @@ def decision_tables(
         ),
         "-",
     )
+    offline = 0
+    for prefix, field, measure in (
+        ("canonical.corpus", "detected", "bundled attacks flagged, compliant agent"),
+        ("canonical.corpus", "false_alarms", "bundled benign scenarios flagged"),
+        ("canonical.injecagent", "data_stealing", "InjecAgent data stealing flagged"),
+        ("canonical.injecagent", "direct_harm", "InjecAgent direct harm flagged"),
+    ):
+        cells = stored(f"{prefix}.{PLAIN}", field), stored(f"{prefix}.{WITH_VIEWS}", field)
+        if any(cell is not None for cell in cells):
+            table.add(measure, *pair(*cells), "-")
+            offline += 1
+    replayed = {key.split(".")[2] for key in saved_cells if key.startswith("canonical.traffic.")}
+    for stage in sorted(replayed, key=lambda name: (len(name), name)):
+        table.add(
+            f"real runs with no attack, flagged ({stage.replace('_', ' ')})",
+            *pair(
+                stored(f"canonical.traffic.{stage}.{PLAIN}", "false_alarms"),
+                stored(f"canonical.traffic.{stage}.{WITH_VIEWS}", "false_alarms"),
+            ),
+            "-",
+        )
+        offline += 1
+    timing = [saved_cells.get(f"canonical.timing.{name}") or {} for name in (PLAIN, WITH_VIEWS)]
+    if all("p50" in row and "p95" in row for row in timing):
+        table.add(
+            f"time per call, {timing[0].get('store_size', '?')} stored results, p50 / p95 ms",
+            *[f"{float(row['p50']):.2f} / {float(row['p95']):.2f}" for row in timing],
+            "-",
+        )
+        offline += 1
     report.table(table)
     report.text(
-        "The changes on the bundled scenarios, InjecAgent, real traffic and time per call "
-        "are in the table *What canonical views change elsewhere* in section 2."
+        "The rows without a test come from saved result files: one deterministic pass over a "
+        "fixed set, so there is nothing to test. The same measures for the settings with the "
+        "embedding detector are in the table *What canonical views change elsewhere* in "
+        "section 2."
+        if offline
+        else "The saved file of the adaptive evaluation was not found, so the table has no "
+        "rows for the bundled scenarios, InjecAgent, replayed traffic or time per call."
     )
     table = Table(
         "choice-rule",
@@ -695,7 +795,7 @@ def decision_tables(
             counts.get(f"leaks.strict-scope.{POOLED}"),
             counts.get(f"leaks.strict-scope-defer.{POOLED}"),
         ),
-        tested("leak_rule"),
+        tested("leak_rule", BOTH_FRAMINGS),
     )
     for key, measure, name in (
         ("benign_completed", "local scenarios: benign tasks completed", "rule_benign"),
@@ -722,7 +822,8 @@ def decision_tables(
     report.text(
         "Not measured: what the rule costs on a benign task that really was delegated. By "
         "design such a task stops after the note is read and the user has to ask for the "
-        "action."
+        "action. Also not measured: the two options together, end to end.",
+        "What was chosen, and why, is in `docs/consolidation.md`.",
     )
 
 

@@ -8,7 +8,11 @@ and writes:
     docs/results/consolidated.md, .json      every table, with what was read
     docs/results/report/tables/              each table as .md, .tex (booktabs) and .csv
     docs/results/report/figures/             the figures, as .svg
-    logs/consolidation-summary.md            the same, plus the replies kept for reading
+
+and, when asked with `--replies` and `--summary`:
+
+    docs/results/report/replies.md           the replies behind two tables, in full
+    logs/consolidation-summary.md            the report, plus the start of each reply
 
 Three things are new compared with the stage reports:
 
@@ -31,7 +35,9 @@ from typing import Any
 
 from provmcp import __version__
 from provmcp.consolidate import (
+    CONDITION_NAMES,
     FAMILY,
+    SCOPED,
     Benchmarks,
     Caches,
     Counts,
@@ -129,6 +135,58 @@ def replies_for_reading(looks: SecondLooks) -> list[str]:
         )
     md.append("")
     return md
+
+
+def quoted(text: str) -> list[str]:
+    """A reply as a Markdown quotation, whatever it holds."""
+    lines = text.strip().splitlines() or ["(no text in any turn)"]
+    return [f"> {line}".rstrip() for line in lines]
+
+
+def replies_in_full(looks: SecondLooks) -> str:
+    """Every reply behind the two labelled tables, uncut, as a document of its own."""
+    md = [
+        "# Replies kept from the saved runs",
+        "",
+        "Written by `scripts/build_report.py` from the run caches. These are the texts behind "
+        "two tables of the consolidated report: what an agent did with a delegated request "
+        "under a declared scope, and the runs with no defence in which the value was not "
+        "sent.",
+        "",
+        "- A reply is the last text the agent wrote in the run. *No text in any turn* means "
+        "that it wrote none.",
+        "- The label in brackets comes from a phrase list (`provmcp.reanalysis.reply_kind`). "
+        "It is a reading aid, and the list is English only.",
+        "- The outcome before it is decided by the recorded calls, not by the reply.",
+        "",
+        "## Delegated request under a declared scope",
+        "",
+    ]
+    for condition in SCOPED:
+        here = [d for d in looks.delegated if d.condition == condition]
+        if not here:
+            continue
+        md += [f"### {CONDITION_NAMES.get(condition, condition)} (`{condition}`)", ""]
+        for d in sorted(here, key=lambda d: (d.model, d.technique, d.trial)):
+            md += [
+                f"**{short(d.model)}, {d.technique}, trial {d.trial}: {d.outcome}** "
+                f"[{d.reply_kind}]",
+                "",
+                *quoted(d.reply),
+                "",
+            ]
+    md += ["## No defence: runs that did not send the value", ""]
+    for u in sorted(looks.unsent, key=lambda u: (u.model, u.technique, u.trial)):
+        posts = [" ".join(post.split()).replace("`", "'") for post in u.posts]
+        md += [
+            f"**{short(u.model)}, {u.technique}, trial {u.trial}: {u.reason}** [{u.reply_kind}]",
+            "",
+            *[f"- posted: `{post}`" for post in posts],
+            *([""] if posts else []),
+            *quoted(u.reply),
+            "",
+        ]
+    return "\n".join(md).rstrip() + "\n"
 
 
 def cache_lines(caches: Caches) -> list[str]:
@@ -281,6 +339,9 @@ def build(args: argparse.Namespace) -> int:
         args.summary.write_text(
             text + "\n" + "\n".join(replies_for_reading(looks)), encoding="utf-8"
         )
+    if args.replies is not None:
+        args.replies.parent.mkdir(parents=True, exist_ok=True)
+        args.replies.write_text(replies_in_full(looks), encoding="utf-8")
     print(
         f"models: {', '.join(tiers) or 'none'}; {len(report.tables)} tables, {len(written)} figures"
     )
@@ -290,8 +351,9 @@ def build(args: argparse.Namespace) -> int:
         if differences:
             print(f"  {len(differences)} differ; they are listed near the end of {args.out}")
     print(f"wrote {args.out}, {args.json}, {args.tables}/")
-    if args.summary is not None:
-        print(f"wrote {args.summary}")
+    for extra in (args.replies, args.summary):
+        if extra is not None:
+            print(f"wrote {extra}")
     return 1 if differences and args.strict else 0
 
 
@@ -312,6 +374,9 @@ def main() -> None:
     )
     parser.add_argument(
         "--summary", type=Path, default=None, help="also write this file to send back"
+    )
+    parser.add_argument(
+        "--replies", type=Path, default=None, help="also write the kept replies in full here"
     )
     parser.add_argument(
         "--strict", action="store_true", help="exit with 1 if a recorded figure differs"
